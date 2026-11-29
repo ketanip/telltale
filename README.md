@@ -162,6 +162,7 @@ Every command that needs settings takes `--config <path>`.
 
 ## Backups
 
+
 Telltale backs up its database continuously with Litestream, built into the binary. Each committed change is copied to
 the replica about once a second. A full snapshot is written every 24 hours by default, and snapshots are kept for 7
 days. You can restore the database as it was at any second inside that window.
@@ -288,6 +289,7 @@ Without backups configured, stop the service and copy the whole `data_dir` (`tel
 
 ## API, CLI and MCP
 
+
 Everything the UI does goes through one management API, so one permission check covers the UI, the CLI and MCP.
 
 **API.** OpenAPI 3.1 at `<url>/openapi.json`, operations under `/api/v1/`. Authenticate with an API token
@@ -327,13 +329,15 @@ claude mcp add --transport http telltale https://telltale.example.com/mcp \
 ## Data modes
 
 > [!CAUTION]
-> **Data modes are NOT a compliance feature and do NOT make you compliant with GDPR, HIPAA, SOC 2 or any other law
-> or standard.** They are only presets of default settings. Scrubbing is pattern-based and **will miss personal data**
-> it does not recognise (names, free text, custom fields, data in exception messages). Telltale is not certified, comes
-> with **no warranty**, and its authors accept **no liability** for any data stored, leaked, breached or lost.
-> **You alone are responsible** for what your applications send, what Telltale stores, how it is secured and backed
-> up, how long it is kept, and whether your deployment meets the law. Test with real-looking payloads, keep personal
-> data out of errors at the source, and get your own legal advice before handling personal or health data.
+> **Provided as is, with no warranty. Not certified for HIPAA, GDPR, SOC 2 or any other standard; you are solely
+> responsible for your deployment and compliance.**
+>
+> - Data modes are presets of default settings, not a compliance feature. A mode named `gdpr` or `hipaa` does not make
+>   you compliant.
+> - Scrubbing is pattern-based and will miss personal data it does not recognise, such as names or free text in error
+>   messages.
+> - The authors accept no liability for any loss, breach, fine or damage. Get your own legal advice before storing
+>   personal or health data.
 
 A data mode is a preset of defaults, set with one line in `telltale.yml`:
 

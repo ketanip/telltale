@@ -272,6 +272,8 @@ footer ul{display:flex;flex-wrap:wrap;gap:6px 22px;list-style:none;margin:0 0 0 
 footer a{text-decoration:none;color:var(--ink-2)}
 footer a:hover{color:var(--ink);text-decoration:underline}
 footer .legal{margin:22px 0 0;max-width:900px;color:var(--ink-2)}
+/* no-warranty notices */
+
 
 /* reveal */
 .js .rv{opacity:0;transform:translateY(18px);transition:opacity .7s cubic-bezier(.2,.7,.2,1),transform .7s cubic-bezier(.2,.7,.2,1)}
@@ -654,7 +656,15 @@ activity_log       86           86
             <span class="tag">compliance.mode:</span><span class="tag">none</span><span class="tag y">gdpr</span><span class="tag">hipaa</span><span class="tag">strict</span>
           </div>
         </div>
-        <div role="note" style="margin-top:18px;padding:16px 18px;border:2px solid #d92d20;border-radius:10px;background:rgba(217,45,32,.08);color:inherit"><p style="margin:0 0 6px;font-weight:700;color:#d92d20;letter-spacing:.02em">⚠ WARNING: NOT A COMPLIANCE FEATURE</p><p style="margin:0;font-size:14px;line-height:1.55">Data modes are only presets of default settings. They do <b>not</b> make you compliant with GDPR, HIPAA, SOC 2 or any other law or standard. Scrubbing is pattern-based and <b>will miss</b> personal data it does not recognise. Telltale is not certified, comes with <b>no warranty</b>, and its authors accept <b>no liability</b>. <b>You alone are responsible</b> for your data, your deployment and your compliance. Get your own legal advice.</p></div>
+        <div role="note" aria-labelledby="warn-title" style="margin-top:20px;padding:18px 20px;border:2px solid #d92d20;border-radius:12px;background:rgba(217,45,32,.07)">
+          <p id="warn-title" style="margin:0 0 8px;font-weight:700;font-size:16px;color:#d92d20">⚠ Warning: no warranty, not certified</p>
+          <p style="margin:0 0 10px;font-weight:700;font-size:15px;line-height:1.5">Provided as is, with no warranty. Not certified for HIPAA, GDPR, SOC 2 or any other standard; you are solely responsible for your deployment and compliance.</p>
+          <ul style="margin:0;padding-left:20px;font-size:14px;line-height:1.6">
+            <li>Data modes are presets of default settings, not a compliance feature. A mode named <code>gdpr</code> or <code>hipaa</code> does not make you compliant.</li>
+            <li>Scrubbing is pattern-based and will miss personal data it does not recognise, such as names or free text in error messages.</li>
+            <li>The authors accept no liability for any loss, breach, fine or damage. Get your own legal advice before storing personal or health data.</li>
+          </ul>
+        </div>
       </div>
     </div>
   </div>
