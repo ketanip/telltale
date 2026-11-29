@@ -17,6 +17,7 @@ import (
 	"io/fs"
 	"os"
 	"path/filepath"
+	"regexp"
 	"time"
 
 	"github.com/ketanip/telltale/internal/modules/sourcemaps"
@@ -42,30 +43,16 @@ func New(root string) (*Store, error) {
 	return &Store{root: root}, nil
 }
 
-func validKey(k string) bool {
-	if len(k) < 8 || len(k) > 64 {
-		return false
-	}
-	for i := 0; i < len(k); i++ {
-		c := k[i]
-		if !(c >= '0' && c <= '9' || c >= 'a' && c <= 'f') {
-			return false
-		}
-	}
-	return true
-}
+// Keys are SHA hex digests and namespaces are lower-case words, so neither can hold "/", "\\" or "..". Anchored
+// regexps (rather than a hand-written loop) also let static analysis see that the path is sanitised.
+var (
+	keyRE = regexp.MustCompile(`^[0-9a-f]{8,64}$`)
+	nsRE  = regexp.MustCompile(`^[a-z_]{1,32}$`)
+)
 
-func validNS(ns sourcemaps.Namespace) bool {
-	if ns == "" || ns == "tmp" || len(ns) > 32 {
-		return false
-	}
-	for _, c := range ns {
-		if !(c >= 'a' && c <= 'z' || c == '_') {
-			return false
-		}
-	}
-	return true
-}
+func validKey(k string) bool { return keyRE.MatchString(k) }
+
+func validNS(ns sourcemaps.Namespace) bool { return ns != "tmp" && nsRE.MatchString(string(ns)) }
 
 func (s *Store) path(ns sourcemaps.Namespace, key string) (string, error) {
 	if !validNS(ns) || !validKey(key) {

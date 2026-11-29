@@ -130,11 +130,20 @@ func toInt(v any) (int, bool) {
 			if ferr != nil {
 				return 0, false
 			}
+			if f <= 0 || f >= 1<<31 {
+				return 0, false
+			}
 			i = int64(f)
 		}
-		return int(i), i > 0 && i < 1<<31
+		if i <= 0 || i >= 1<<31 { // range check before the conversion, so it is safe on 32-bit platforms too
+			return 0, false
+		}
+		return int(i), true
 	case float64:
-		return int(n), n > 0 && n < 1<<31
+		if n <= 0 || n >= 1<<31 {
+			return 0, false
+		}
+		return int(n), true
 	case int:
 		return n, n > 0 && n < 1<<31
 	}

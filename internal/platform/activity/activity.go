@@ -130,7 +130,7 @@ func Record(ctx context.Context, tx bun.IDB, now time.Time, a Actor, e Entry) er
 		details = map[string]any{}
 	}
 	if extra, _ := ctx.Value(detailsKey{}).(map[string]any); len(extra) > 0 {
-		merged := make(map[string]any, len(details)+len(extra))
+		merged := make(map[string]any)
 		for k, v := range extra {
 			merged[k] = v
 		}
