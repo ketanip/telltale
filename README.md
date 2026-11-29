@@ -87,6 +87,30 @@ All data in the screenshots is made up.
 
 ## Quick start
 
+### One line on a fresh server (EC2, any VPS)
+
+On a Linux server with systemd (Ubuntu, Debian, Amazon Linux, …), amd64 or arm64:
+
+```bash
+curl -fsSL https://ketanip.github.io/telltale/install.sh | sudo bash
+```
+
+It downloads the latest release, checks its SHA-256, installs the binary, a `telltale` system user, the config
+`/etc/telltale/telltale.yml` and the systemd service, runs the migrations, starts Telltale on
+`http://<server-ip>:7419` and prints the one-time admin password. Open port 7419 in your firewall or security group.
+
+With your own domain and automatic HTTPS (point the DNS name at the server first, open ports 80 and 443):
+
+```bash
+curl -fsSL https://ketanip.github.io/telltale/install.sh | sudo bash -s -- --domain errors.example.com
+```
+
+Run the same command again to upgrade: the config and data are kept, the new binary is installed, migrations run and
+the service restarts. Read the script before you run it ([`scripts/install.sh`](scripts/install.sh)). Backups stay off
+until you set them up (see [Backups](#backups)).
+
+### Manual install
+
 1. **Download** the binary for your platform from the [latest release](https://github.com/ketanip/telltale/releases/latest).
    Builds exist for Linux (amd64, arm64) and macOS (arm64, amd64). Check it against `sha256sums.txt`, then make it
    executable:
