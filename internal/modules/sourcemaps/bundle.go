@@ -198,10 +198,12 @@ func (s *Service) runAssembly(a *assembly, c Caller, sum []byte, req AssembleReq
 		s.finish(a, StateError, msg)
 		return
 	}
-	s.finish(a, StateOK, "")
+	// Chunks are not needed once the bundle is stored. Remove them before reporting ok, so a client (or test)
+	// that sees ok never sees leftover chunks.
 	for _, ch := range req.Chunks {
 		_ = s.blobs.Delete(s.ctx, NSChunks, ch)
 	}
+	s.finish(a, StateOK, "")
 }
 
 func (s *Service) finish(a *assembly, state, detail string) {
