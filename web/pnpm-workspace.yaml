@@ -3,3 +3,7 @@ packages: []
 allowBuilds:
   esbuild: true
   msw: false
+
+# Security: @hey-api/json-schema-ref-parser pins js-yaml 4.2.0 (3 high CPU-exhaustion advisories, dev-only).
+overrides:
+  js-yaml@^4: ^4.3.2
