@@ -1,10 +1,41 @@
-# Telltale
+<p align="center">
+  <a href="https://ketanip.github.io/telltale/">
+    <picture>
+      <source media="(prefers-color-scheme: dark)" srcset="site/assets/banner-dark.png">
+      <img alt="Telltale: catch every error, keep your SDKs, own your data. Built for AI agents from the ground up." src="site/assets/banner.png">
+    </picture>
+  </a>
+</p>
 
-**A fast, self-hosted, Sentry®-compatible error tracker.** Keep your Sentry® SDKs. Change only the DSN.
+<p align="center">
+  A fast, self-hosted, <b>Sentry®-compatible</b> error tracker in one Go binary.<br>
+  Your apps keep their Sentry® SDKs and change one line: the DSN.<br>
+  <b>✦ Built for AI agents from the ground up.</b>
+</p>
 
-Telltale is one Go binary with the web UI built in. It stores data in SQLite and streams continuous backups to S3 with
-Litestream. You manage it through the web UI, an OpenAPI-documented API, a command line ([Restish](https://rest.sh)) and
-a remote MCP server for AI agents.
+<p align="center">
+  <a href="https://github.com/ketanip/telltale/releases/latest"><img alt="Latest release" src="https://img.shields.io/github/v/release/ketanip/telltale?label=release&color=ffd60a&labelColor=14130f"></a>
+  <a href="https://github.com/ketanip/telltale/actions/workflows/ci.yml"><img alt="CI" src="https://img.shields.io/github/actions/workflow/status/ketanip/telltale/ci.yml?branch=main&label=ci&labelColor=14130f"></a>
+  <a href="LICENSE"><img alt="MIT license" src="https://img.shields.io/badge/license-MIT-blue?labelColor=14130f"></a>
+  <img alt="Go 1.27" src="https://img.shields.io/badge/go-1.27-00ADD8?labelColor=14130f">
+  <img alt="Go test coverage 73%" src="https://img.shields.io/badge/coverage-73.3%25-brightgreen?labelColor=14130f">
+  <img alt="Go tests 441" src="https://img.shields.io/badge/go%20tests-441-brightgreen?labelColor=14130f">
+  <img alt="No telemetry" src="https://img.shields.io/badge/telemetry-none-2ea44f?labelColor=14130f">
+</p>
+
+<p align="center">
+  <a href="https://ketanip.github.io/telltale/"><b>Website</b></a> ·
+  <a href="#quick-start"><b>Quick start</b></a> ·
+  <a href="https://github.com/ketanip/telltale/releases/latest"><b>Download</b></a> ·
+  <a href="#built-for-ai-agents"><b>AI agents</b></a> ·
+  <a href="#screenshots"><b>Screenshots</b></a>
+</p>
+
+<p align="center"><b>Install on a fresh Linux server in one line:</b></p>
+
+```bash
+curl -fsSL https://ketanip.github.io/telltale/install.sh | sudo bash
+```
 
 <p align="center">
 <picture>
@@ -12,6 +43,20 @@ a remote MCP server for AI agents.
   <img alt="Telltale issues list: grouped errors across projects with event counts and status" src="site/assets/shots/issues-light.webp">
 </picture>
 </p>
+
+<p align="center"><b>Go · single binary · zero setup · built-in HTTPS (Let's Encrypt) · continuous S3 backups</b><br><sub>No Docker, no Postgres, no Redis, no Kafka. SQLite on your own disk, streamed to S3 with Litestream.</sub></p>
+
+## By the numbers
+
+| | |
+| --- | --- |
+| **8,570 events/s** | stored at 10,000 envelopes/s offered, on one laptop (Apple M5, 16 GiB, load generator on the same machine) |
+| **0.89 ms** | ingest p99 latency at 8,000 envelopes/s |
+| **44 / 44** | live conformance fixtures passing with the real Sentry® Python, Node and browser SDKs |
+| **73.3 %** | Go test coverage (statements), across 49 packages |
+| **441** | Go tests, plus 3 fuzz targets (envelope parser) and 10 benchmarks |
+| **150** | management API operations, documented with OpenAPI 3.1 |
+| **1** | static binary, with the web UI inside; **0** outbound calls you did not configure |
 
 ## Why
 
