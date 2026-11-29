@@ -18,6 +18,9 @@ a remote MCP server for AI agents.
 - **Drop-in.** Current Sentry® SDKs work unchanged. Only the DSN changes: `https://<key>@your-host/<project_id>`.
 - **One file to run.** A static binary with the UI inside. No Docker, Postgres, Redis, Kafka or ClickHouse.
 - **Cheap to operate.** SQLite on local disk, replicated to S3 (or a second disk) with point-in-time restore.
+- **Built for AI agents from the ground up.** MCP tools are generated from the same API. Agents get their own tokens,
+  trust levels and budgets, claim issues, write notes and propose fixes; a person approves; the activity log always
+  shows what an agent did.
 - **Manage it your way.** UI, API, CLI and MCP all use the same API and the same permission checks.
 - **No telemetry.** The binary makes no outbound calls except the ones you configure.
 
@@ -312,6 +315,20 @@ Without backups configured, stop the service and copy the whole `data_dir` (`tel
 `secret.key` together) before you upgrade.
 
 ## API, CLI and MCP
+
+### Built for AI agents
+
+Telltale was designed for AI coding agents from the start, not with a plug-in added later:
+
+- **MCP server** at `<url>/mcp`: tools are generated from the management API's OpenAPI spec, filtered by the token's scopes.
+- **Agent tokens** (`tt_agent_...`) with a trust level: `read_only`, `approval` (every change becomes a proposal a
+  person approves) or `full`. Agents can never discard, delete or act as admin.
+- **Claims** with leases so agents do not collide, **structured notes** (root cause, fix plan, handoff) and **fix links**
+  that resolve an issue when the pull request merges.
+- **Budgets and rate limits** per agent, and **triggers** that call your agent (signed) when an issue appears.
+- **`/llms.txt`** and **`/api/v1/agent/context`** describe the instance for an agent; **"Copy for agent"** turns an issue
+  into a ready prompt.
+- The **activity log** records every agent action as agent, with the approving person.
 
 
 Everything the UI does goes through one management API, so one permission check covers the UI, the CLI and MCP.

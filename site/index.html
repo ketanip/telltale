@@ -320,7 +320,7 @@ footer .legal{margin:22px 0 0;max-width:900px;color:var(--ink-2)}
 <section class="hero" aria-labelledby="hero-title">
   <div class="wrap grid">
     <div>
-      <p class="eyebrow"><b aria-hidden="true"></b> v1 · self-hosted · MIT licensed</p>
+      <p class="eyebrow"><b aria-hidden="true"></b> v1 · self-hosted · built for AI agents · MIT licensed</p>
       <h1 id="hero-title"><span>Catch every error.</span><span><mark>Keep</mark> your SDKs.</span><span>Own your data.</span></h1>
       <p class="lede">Telltale is a self-hosted, Sentry®-compatible error tracker. Your apps keep their Sentry® SDKs and change one line: the DSN. One Go binary with the UI inside, SQLite on your own disk, encrypted backups streaming out with Litestream.</p>
       <div class="ctas">
@@ -481,7 +481,7 @@ end</code></pre></div>
   <div class="wrap">
     <div class="feature flip">
       <div class="copy rv">
-        <p class="kicker">AI agents, with a human in the loop</p>
+        <p class="kicker">Built for AI agents from the ground up</p>
         <h2 id="ag"><span>Let agents triage.</span><span>You keep the <span class="hl" style="display:inline">keys</span>.</span></h2>
         <p class="p">A remote MCP server at <code>/mcp</code> exposes the same API the UI uses. Each agent token has a trust level: <code>read_only</code>, <code>approval</code> or <code>full</code>. With approval, every change becomes a proposal a person approves, and the activity log always shows the agent as an agent.</p>
         <ul class="checks">
@@ -489,6 +489,10 @@ end</code></pre></div>
           <li>Structured notes: root cause, fix plan, handoff</li>
           <li>Link the fix PR; a CI hook can resolve on merge</li>
           <li>Daily action budgets and rate limits per agent</li>
+          <li>MCP tools are generated from the same API spec</li>
+          <li><code>/llms.txt</code> and an agent context endpoint describe the instance</li>
+          <li>Triggers: a signed call starts your agent when an issue appears</li>
+          <li>"Copy for agent" turns any issue into a ready prompt</li>
         </ul>
         <a class="more" href="https://github.com/ketanip/telltale#api-cli-and-mcp">Connect an agent <span aria-hidden="true">→</span></a>
       </div>
