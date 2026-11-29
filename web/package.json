@@ -40,7 +40,7 @@
   "devDependencies": {
     "@eslint/js": "^10",
     "@hey-api/openapi-ts": "^0.99.0",
-    "@types/node": "^24",
+    "@types/node": "^26",
     "@types/react": "^19",
     "@types/react-dom": "^19",
     "@vitejs/plugin-react": "^6",
