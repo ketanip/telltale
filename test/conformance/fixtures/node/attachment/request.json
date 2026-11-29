@@ -1,0 +1,16 @@
+{
+  "method": "POST",
+  "path": "/api/1/envelope/",
+  "raw_query": "sentry_version=7&sentry_key=1a2b3c4d5e6f70819293a4b5c6d7e8fa&sentry_client=sentry.javascript.node%2F11.20.0",
+  "headers": {
+    "Connection": [
+      "keep-alive"
+    ],
+    "Host": [
+      "127.0.0.1:61293"
+    ],
+    "User-Agent": [
+      "sentry.javascript.node/11.20.0"
+    ]
+  }
+}

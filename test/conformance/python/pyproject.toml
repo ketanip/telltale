@@ -1,0 +1,6 @@
+[project]
+name = "telltale-conformance-python"
+version = "0.0.0"
+description = "Capture scenarios for the Telltale conformance suite"
+requires-python = ">=3.11"
+dependencies = ["sentry-sdk==3.0.1"]

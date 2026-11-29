@@ -1,0 +1,3 @@
+{"sent_at":"2026-11-29T07:24:55.446Z","sdk":{"name":"sentry.javascript.node","version":"11.20.0"},"trace":{"environment":"production","release":"node-app@1.0.0","public_key":"1a2b3c4d5e6f70819293a4b5c6d7e8fa","trace_id":"64ca61c917224b9aa81834ccc20ef237"}}
+{"type":"check_in"}
+{"check_in_id":"73f42b1336f242d5b93319c6b6cbad21","monitor_slug":"nightly-report","status":"in_progress","release":"node-app@1.0.0","environment":"production","monitor_config":{"schedule":{"type":"crontab","value":"0 2 * * *"},"checkin_margin":5,"max_runtime":30,"timezone":"UTC","failure_issue_threshold":2,"recovery_threshold":1},"contexts":{"trace":{"trace_id":"64ca61c917224b9aa81834ccc20ef237","span_id":"a870047310314565"}}}

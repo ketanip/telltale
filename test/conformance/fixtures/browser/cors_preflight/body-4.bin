@@ -1,0 +1,3 @@
+{"sent_at":"2026-11-29T07:25:02.829Z","sdk":{"name":"sentry.javascript.browser","version":"11.20.0"}}
+{"type":"session"}
+{"sid":"b9d199c7a24c4fc3800838b1a3005ba2","init":true,"started":"2026-11-29T07:25:02.819Z","timestamp":"2026-11-29T07:25:02.829Z","status":"ok","errors":1,"attrs":{"release":"web-app@1.0.0","environment":"production","ip_address":"{{auto}}","user_agent":"Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.8154.6 Safari/537.36"}}

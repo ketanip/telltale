@@ -1,0 +1,239 @@
+# Telltale configuration. This file is the ONLY source of configuration (D19):
+# no environment variables, no command-line flags except `--config <path>`.
+#
+# By default Telltale reads `telltale.yml` from the same folder as the binary.
+# Copy this file there and edit it. Unknown keys are an error, so typos fail at startup.
+
+# Public base URL of this Telltale server: what people open and SDKs send to.
+# DSNs, links in alerts, the MCP URL, heartbeat URLs, cookies and CORS for the UI/API come from it.
+# (CORS for error ingestion is set per project in the UI: "allowed origins".)
+url: http://localhost:7419
+
+# Where the database and uploaded files live. Relative paths are relative to this file.
+# Must be on a local disk (never NFS/EFS).
+data_dir: data
+
+server:
+  # Address to listen on. Default: ":7419" with tls off, ":443" otherwise (auto also needs port 80 open
+  # for Let's Encrypt). 7419 is chosen to avoid clashing with common services.
+  listen: ":7419"
+
+  tls:
+    # auto   - Telltale gets and renews a Let's Encrypt certificate for the url's host (needs https url,
+    #          ports 80 and 443 reachable from the internet).
+    # manual - use your own certificate files (cert_file, key_file).
+    # off    - plain HTTP; put a reverse proxy (Caddy, nginx, a load balancer) in front for HTTPS.
+    mode: "off"
+    # email: ops@example.com          # auto: contact for Let's Encrypt expiry notices
+    # cert_file: /etc/telltale/tls.crt # manual: PEM, full chain. Re-read on `systemctl reload telltale`
+    # key_file: /etc/telltale/tls.key  # manual: (SIGHUP) and when the files change. Relative to this file.
+    # # Plain-HTTP listener that redirects to the url (308). In auto it also answers Let's Encrypt's HTTP-01
+    # # challenge. Default ":80" in auto, none otherwise; "off" disables it (auto then uses TLS-ALPN-01 on 443).
+    # redirect_listen: ":80"
+    # cache_dir: ""                    # auto: certificates and ACME account key; default <data_dir>/acme
+    # # auto: the ACME server. Default Let's Encrypt production; while testing use the staging directory
+    # # https://acme-staging-v02.api.letsencrypt.org/directory (no rate limits, untrusted certificates).
+    # acme_directory: https://acme-v02.api.letsencrypt.org/directory
+
+  # With tls off behind a proxy: the proxy addresses whose X-Forwarded-For/-Proto headers are trusted.
+  trusted_proxies: []
+
+  # Go runtime profiles (/debug/pprof/) on a separate listener, for performance work only. Loopback addresses
+  # only (127.0.0.1:6060, [::1]:6060, localhost:6060). Empty (the default) turns it off.
+  # pprof_listen: ""
+
+# SQLite database tuning. Every key is optional; the values below are the defaults.
+# The database is data_dir/telltale.db. Create or upgrade its schema with `telltale migrate`
+# before `telltale serve` (serve refuses to start while migrations are pending).
+database:
+  # Read-only connections for queries. Writes always go through ONE writer connection.
+  read_connections: 4
+  # How long to wait for a lock held by another process (migrate, backup) before failing.
+  busy_timeout: 5s
+  # Page cache per connection, in MiB. Total cache is about (read_connections + 1) x this.
+  cache_size_mib: 16
+  # Memory-mapped reads, in MiB, shared by all connections. 0 turns it off.
+  mmap_size_mib: 256
+  # Checkpoint the write-ahead log into the database after this many pages (about 4 MiB).
+  # 0 turns automatic checkpoints off (only when a backup tool takes over checkpointing).
+  wal_autocheckpoint: 1000
+
+# Event ingestion limits and the in-memory queue in front of the batch writer. Every key is optional; the
+# values below are the defaults. Sizes are bytes or a number with a unit (KiB, MiB, GiB; KB, MB, GB);
+# durations are Go durations (5s, 250ms). A request over a size or item limit gets 413.
+# ingest:
+#   max_body_size: 20MiB            # request body as sent (compressed)
+#   max_envelope_size: 100MiB       # after decompression
+#   max_items: 1000                 # items per envelope
+#   max_event_size: 1MiB            # one error event
+#   max_check_in_size: 100KiB       # one cron check-in
+#   max_session_size: 100KiB        # one session / sessions item
+#   max_in_flight: 256              # concurrent ingest requests; more get 429 "server busy"
+#   backpressure_retry_after: 5s    # Retry-After when the queue is full or max_in_flight is reached
+#   default_daily_cap: 0            # daily error cap of a project that sets none; 0 = no cap
+#   queue_size: 10000               # work units held in memory before 429 back-pressure
+#   # Batch writer tuning. Accepted events are written at least every flush_interval (at most 250ms, D28);
+#   # a crash can lose only what is still in memory.
+#   batch_size: 2000                # work units per write transaction
+#   flush_interval: 250ms           # 1ms to 250ms
+#   processors: 4                   # grouping goroutines; default min(4, CPU count)
+
+# PII/PHI scrubbing, done in ingest before anything is stored, logged or counted (D26).
+# Every key is optional. In compliance mode none (the default) nothing is scrubbed and IPs are kept: events are
+# stored exactly as sent (D30). gdpr/hipaa/strict switch scrubbing on with their own defaults (D29); any value
+# written here overrides the mode's default and is shown as "customised". The key stays, only the value is replaced.
+# Ids, timestamps, release, environment, SDK, fingerprint and code identity (exception type, frame
+# file/function/line) are never touched, so grouping and source maps are unaffected. Stack-frame local
+# variables are always kept and scrubbed like any other field (D28).
+# privacy:
+#   scrubbing:
+#     # false turns off rule_sets, fields and patterns (ip still applies).
+#     # Default: false in mode none, true in gdpr/hipaa/strict.
+#     enabled: true
+#     # Built-in rule sets:
+#     #   passwords     keys containing password, passwd, pwd, secret, passphrase, api_key, apikey,
+#     #                 private_key, privatekey, credentials, token, mysql_pwd
+#     #   auth_headers  Authorization, Proxy-Authorization, X-Api-Key, X-Sentry-Auth, X-Auth-Token,
+#     #                 X-CSRF-Token; any value starting with "Bearer " or "Basic "
+#     #   cookies       request cookies, Cookie / Set-Cookie headers, keys containing session or csrftoken
+#     #   card_numbers  13-19 digit numbers (spaces/dashes allowed) that pass the Luhn check
+#     #   national_ids  US SSN (123-45-6789)
+#     #   emails        e-mail addresses in any text, and user.email
+#     # [] turns all built-in sets off. Default: the mode's sets; in mode none, when enabled is true,
+#     # [passwords, auth_headers, cookies, card_numbers].
+#     rule_sets: [passwords, auth_headers, cookies, card_numbers]
+#     # Extra key names: any key that contains one of these (case-insensitive) has its value replaced.
+#     fields: []                     # e.g. [diagnosis, patient_id]
+#     # Extra regular expressions (Go RE2 syntax); every match inside a text value is replaced.
+#     patterns: []                   # e.g. ['MRN-\d{6}']
+#     # What a scrubbed value becomes (at most 64 bytes).
+#     replacement: "[Filtered]"
+#     # Client IPs (user.ip_address, session IP, REMOTE_ADDR, X-Forwarded-For and similar headers):
+#     #   keep       stored as sent
+#     #   anonymize  IPv4 last octet -> 0 (/24), IPv6 last 80 bits -> 0 (/48)
+#     #   drop       removed
+#     # Default: the mode's value (none: keep, gdpr: anonymize, hipaa/strict: drop).
+#     ip: keep
+
+# Sign-in, sessions, passwords, two-factor and the UI/API IP allowlist (D24). Every key is optional.
+# In compliance modes gdpr/hipaa/strict the mode supplies min_password_length, idle_timeout, session_lifetime
+# and require_2fa (D29); a value written here overrides it and is shown as "customised".
+# On first start Telltale creates user `admin` and prints a one-time password ONCE to the console/journald.
+# Lost it? `telltale admin reset-password [user]` (works while the server is stopped).
+# auth:
+#   # 32-byte key (64 hex characters) that encrypts TOTP secrets and keys recovery-code hashes. Created with
+#   # mode 0600 on first start when missing. BACK IT UP WITH THE DATABASE: without it every user's two-factor
+#   # must be reset. Relative paths are relative to this file. Default: <data_dir>/secret.key
+#   secret_key_file: ""
+#   min_password_length: 10         # characters; gdpr/hipaa 12, strict 14
+#   idle_timeout: 24h               # sign out after this long without a request; gdpr 60m, hipaa/strict 15m
+#   session_lifetime: 720h          # absolute session length; gdpr 168h, hipaa 12h, strict 8h
+#   require_2fa: false              # TOTP for everyone (the organisation setting can also require it); hipaa/strict true
+#   max_failed_sign_ins: 5          # failures per username within lockout_duration before a temporary lock
+#   max_failed_sign_ins_per_ip: 20  # failures per client IP within lockout_duration before a temporary lock
+#   lockout_duration: 15m           # counting window and lock length
+#   # Only these CIDRs/addresses may use the UI and management API (never applied to error ingestion).
+#   # Empty allows everyone. Behind a proxy, set server.trusted_proxies so the client address is known.
+#   ip_allowlist: []
+
+# Compliance mode: a preset of defaults (D29, D30). Provided as is, with no warranty: it is not certified and does
+# not make you compliant. You alone are responsible for your deployment and your compliance. Any single value can be overridden (looser or stricter) in its own
+# section; overrides are logged at startup and shown as "customised" in doctor and the UI.
+#   none    the default: store everything as sent (no scrubbing, IPs kept, nothing removed)
+#   gdpr    rule_sets include passwords, auth_headers, cookies, card_numbers, emails; ip anonymize or drop
+#   hipaa   all six rule sets; ip drop; also removes request data, cookies and query values, user
+#           username, name and geo
+#   strict  as hipaa, and also removes extra, breadcrumb data and user.email
+# Later releases add the remaining defaults of each mode (encrypted backups, 2FA, idle sign-out, password
+# length, retention) as those settings arrive.
+# compliance:
+#   mode: none
+
+# Monitors: cron check-ins from SDKs, heartbeat URLs, uptime checks and status badges. Every key is
+# optional; the values below are the defaults.
+# monitors:
+#   # Let uptime checks reach loopback, private (10/8, 172.16/12, 192.168/16, fc00::/7), link-local and
+#   # other non-public addresses. Off by default so an uptime URL cannot probe your internal network.
+#   allow_private_targets: false
+#   max_uptime_monitors: 200        # uptime monitors in the whole install
+#   uptime_concurrency: 8           # uptime requests running at the same time
+#   max_uptime_timeout: 30s         # cap on a monitor's request timeout (at most 60s); interval is at least 30s
+#   check_in_retention_days: 90     # check-ins and hourly uptime results are kept this long
+#   heartbeat_per_minute: 60        # pings accepted per heartbeat monitor per minute; more get 429
+
+# Notifications (D13): the SMTP server for e-mail channels, personal alert e-mails and the weekly digest;
+# delivery retries; the Telegram Bot API address; the digest schedule. Every key is optional; the values below
+# are the defaults. Without smtp.host, e-mail is off (Slack, webhook and Telegram channels still work).
+# Channels themselves (and their secrets, stored encrypted with auth.secret_key_file) are set up in the UI.
+# notifications:
+#   smtp:
+#     host: ""                      # e.g. smtp.example.com
+#     port: 587                     # default 587 (starttls), 465 (tls), 25 (none)
+#     security: starttls            # starttls (refuses servers without it) | tls (implicit, port 465) | none (localhost relay only)
+#     username: ""
+#     password: ""                  # or password_file (first line; relative to this file), not both
+#     password_file: ""
+#     from: ""                      # required with host, e.g. "Telltale <telltale@example.com>"
+#     timeout: 10s
+#   # Let Slack, webhook and Telegram channels reach loopback, private and link-local addresses. Off by default:
+#   # channel URLs come from the UI, and reaching the server's own network from there is request forgery.
+#   allow_private_targets: false
+#   telegram_api_url: https://api.telegram.org
+#   send_timeout: 10s               # one delivery attempt
+#   max_attempts: 6                 # retries back off 30s, 2m, 10m, 30m, 1h, 2h; then the delivery is marked failed
+#   delivery_log_retention: 720h    # delivery log rows are kept this long (at least 24h)
+#   # Weekly digest e-mail (new issues, regressions, top issues, issues assigned to you), sent in the
+#   # organisation's timezone. People can turn it off in their notification settings.
+#   digest:
+#     enabled: true
+#     weekday: monday
+#     hour: 9                       # 0-23
+
+# Continuous backups of the database with Litestream, built into the binary (no second service). Every change is
+# copied to the replica about once a second; a full snapshot is written every snapshot_interval; any moment within
+# `retention` can be restored. Commands: `telltale backup status|now|verify`, `telltale restore --to <file>`.
+# Step-by-step: "Backups" in the README. Off when `replica` is empty.
+# backup:
+#   replica: s3                     # s3 | file | empty (off)
+#   s3:
+#     bucket: my-telltale-backups
+#     path: telltale/prod           # key prefix inside the bucket
+#     region: eu-central-1          # required for AWS; default us-east-1 when endpoint is set
+#     endpoint: ""                  # S3-compatible stores, e.g. https://s3.eu-central-003.backblazeb2.com
+#     force_path_style: false       # true for MinIO and some other S3-compatible stores
+#     # Credentials come only from this file, never from AWS_* variables, ~/.aws or instance roles.
+#     # Inline, or in files (one value per file; relative to this file).
+#     access_key_id: ""
+#     secret_access_key: ""
+#     # access_key_id_file: /etc/telltale/s3-access-key-id
+#     # secret_access_key_file: /etc/telltale/s3-secret-access-key
+#   file:
+#     path: /mnt/backup-disk/telltale # a directory on ANOTHER disk; must not be inside data_dir
+#   sync_interval: 1s               # how often new changes are uploaded (100ms to 1h)
+#   snapshot_interval: 24h          # full copy this often
+#   retention: 168h                 # keep snapshots this long: the point-in-time restore window
+#   verify_interval: 24h            # test-restore the latest backup this often while running; 0s = off
+#   # Encrypt every backup file on this server before upload (XChaCha20-Poly1305). Default in compliance modes
+#   # gdpr/hipaa/strict; leaving it off there is shown as "customised". The key is 64 hex characters, made with
+#   # `telltale backup genkey /etc/telltale/backup.key`. KEEP A COPY OFF THIS SERVER: without the key no backup
+#   # can be restored. Turning encryption on or off needs a new, empty replica path.
+#   encryption:
+#     key_file: ""                  # or key: <64 hex characters>
+
+# Telltale watches its own health: free disk on data_dir, ingest queue fill, backup lag and test restores, writer
+# failures, dropped outcomes, notification backlog. Extra /metrics are always served; with `enabled` it also raises
+# internal alerts (events on the bus, delivered by the alert rules). Every key is optional.
+# self_monitoring:
+#   enabled: true
+#   interval: 15s                   # how often the checks run
+#   min_free_disk_percent: 10       # alert below this free share of the data disk ...
+#   min_free_disk_mib: 2048         # ... or below this many MiB
+#   queue_full_percent: 80          # alert when the ingest queue stays this full ...
+#   queue_full_for: 1m              # ... for this long
+#   backup_lag_max: 10m             # alert when the newest backed-up change is older than this
+#   notification_backlog_max: 100   # alert when this many notifications wait for delivery
+#   cooldown: 1h                    # minimum time between repeats of the same alert
+#   # Off by default: NOTHING leaves this machine. Set it to send Telltale's own panics and error logs (message and
+#   # Go stack only) to a Sentry-compatible DSN, e.g. a project in this instance or in another one.
+#   report_to_dsn: ""               # https://<public_key>@host/<project_id>
+#   report_environment: production

@@ -1,0 +1,90 @@
+version: 1
+scenario: node/sessions
+description: "two sessions ended normally (exited), then a message event"
+requests:
+  - file: request.json
+    response:
+      status: 200
+      body: empty
+      headers:
+        Content-Type: $re:application/json.*
+        X-Sentry-Rate-Limits: $absent
+    items:
+      - {type: session, outcome: kept}
+    sessions:
+      - sid: "$re:[0-9a-f]{32}"
+        init: true
+        started: $any
+        timestamp: $any
+        status: exited
+        errors: 0
+        did: $absent
+        duration: $any
+        release: "node-app@1.0.0"
+        environment: production
+        ip_address: $absent
+  - file: request-2.json
+    response:
+      status: 200
+      body: empty
+      headers:
+        X-Sentry-Rate-Limits: $absent
+    items:
+      - {type: session, outcome: kept}
+    sessions:
+      - sid: "$re:[0-9a-f]{32}"
+        init: true
+        started: $any
+        timestamp: $any
+        status: exited
+        errors: 0
+        did: $absent
+        duration: $any
+        release: "node-app@1.0.0"
+        environment: production
+        ip_address: $absent
+  - file: request-3.json
+    response:
+      status: 200
+      body: id
+      headers:
+        X-Sentry-Rate-Limits: $absent
+    items:
+      - {type: event, outcome: kept}
+    events:
+      - event_id: $header_event_id
+        timestamp: $any
+        received: $any
+        level: info
+        platform: node
+        server_name: conformance-host
+        release: "node-app@1.0.0"
+        environment: production
+        message: session ok
+        handled: true
+        exception.type: $absent
+        exception.value: session ok
+        exception.module: $absent
+        exception.mechanism.type: generic
+        exception.mechanism.handled: true
+        exception.mechanism.synthetic: true
+        exceptions_count: 1
+        frames_count: 3
+        frame.filename: /app/node-scenarios.mjs
+        frame.abs_path: $absent
+        frame.module: node-scenarios
+        frame.function: Object.sessions
+        frame.lineno: 110
+        frame.colno: 12
+        frame.in_app: true
+        frame.context_line: "    Sentry.captureMessage('session ok');"
+        user.id: $absent
+        user.ip_address: $absent
+        fingerprint: $absent
+        contexts.runtime.name: node
+        contexts.os.name: Linux
+        contexts.trace.trace_id: "$re:[0-9a-f]{32}"
+        contexts.trace.span_id: "$re:[0-9a-f]{16}"
+        sdk.name: sentry.javascript.node
+        sdk.version: "11.20.0"
+        debug_ids: $absent

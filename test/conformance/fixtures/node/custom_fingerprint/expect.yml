@@ -1,0 +1,70 @@
+version: 1
+scenario: node/custom_fingerprint
+description: "automatic session, then captured Error with fingerprint [\"payment-gateway\", \"timeout\"]"
+requests:
+  - file: request.json
+    response:
+      status: 200
+      body: empty
+      headers:
+        Content-Type: $re:application/json.*
+        X-Sentry-Rate-Limits: $absent
+    items:
+      - {type: session, outcome: kept}
+    sessions:
+      - sid: "$re:[0-9a-f]{32}"
+        init: true
+        started: $any
+        timestamp: $any
+        status: ok
+        errors: 1
+        did: $absent
+        duration: $any
+        release: "node-app@1.0.0"
+        environment: production
+        ip_address: $absent
+  - file: request-2.json
+    response:
+      status: 200
+      body: id
+      headers:
+        X-Sentry-Rate-Limits: $absent
+    items:
+      - {type: event, outcome: kept}
+    events:
+      - event_id: $header_event_id
+        timestamp: $any
+        received: $any
+        level: error
+        platform: node
+        server_name: conformance-host
+        release: "node-app@1.0.0"
+        environment: production
+        message: $absent
+        handled: true
+        exception.type: Error
+        exception.value: gateway timed out
+        exception.module: $absent
+        exception.mechanism.type: generic
+        exception.mechanism.handled: true
+        exception.mechanism.synthetic: $absent
+        exceptions_count: 1
+        frames_count: 8
+        frame.filename: /app/node-scenarios.mjs
+        frame.abs_path: $absent
+        frame.module: node-scenarios
+        frame.function: "?"
+        frame.lineno: 79
+        frame.colno: 31
+        frame.in_app: true
+        frame.context_line: "      Sentry.captureException(new Error('gateway timed out'));"
+        user.id: $absent
+        user.ip_address: $absent
+        fingerprint: [payment-gateway, timeout]
+        contexts.runtime.name: node
+        contexts.os.name: Linux
+        contexts.trace.trace_id: "$re:[0-9a-f]{32}"
+        contexts.trace.span_id: "$re:[0-9a-f]{16}"
+        sdk.name: sentry.javascript.node
+        sdk.version: "11.20.0"
+        debug_ids: $absent

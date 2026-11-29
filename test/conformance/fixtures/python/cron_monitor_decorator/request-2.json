@@ -1,0 +1,28 @@
+{
+  "method": "POST",
+  "path": "/api/1/envelope/",
+  "raw_query": "",
+  "headers": {
+    "Accept-Encoding": [
+      "identity"
+    ],
+    "Content-Encoding": [
+      "gzip"
+    ],
+    "Content-Length": [
+      "554"
+    ],
+    "Content-Type": [
+      "application/x-sentry-envelope"
+    ],
+    "Host": [
+      "127.0.0.1:61293"
+    ],
+    "User-Agent": [
+      "sentry.python/3.0.1"
+    ],
+    "X-Sentry-Auth": [
+      "Sentry sentry_key=0a1b2c3d4e5f60718293a4b5c6d7e8f9, sentry_version=7, sentry_client=sentry.python/3.0.1"
+    ]
+  }
+}

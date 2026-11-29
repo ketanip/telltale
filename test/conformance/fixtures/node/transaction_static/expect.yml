@@ -1,0 +1,13 @@
+version: 1
+scenario: node/transaction_static
+description: classic transaction item (traceLifecycle static; accepted and dropped)
+requests:
+  - file: request.json
+    response:
+      status: 200
+      body: id
+      headers:
+        Content-Type: $re:application/json.*
+        X-Sentry-Rate-Limits: $absent
+    items:
+      - {type: transaction, outcome: dropped}

@@ -1,0 +1,53 @@
+version: 1
+scenario: browser/exception_minified
+description: Error from the minified debug-ID bundle; the event carries debug_meta images
+requests:
+  - file: request.json
+    response:
+      status: 200
+      body: id
+      headers:
+        Content-Type: $re:application/json.*
+        Access-Control-Allow-Origin: $re:http://127\.0\.0\.1:\d+
+        Vary: $re:.*Origin.*
+        Access-Control-Expose-Headers: $re:.*x-sentry-rate-limits.*
+        X-Sentry-Rate-Limits: $absent
+    items:
+      - {type: event, outcome: kept}
+    events:
+      - event_id: $header_event_id
+        timestamp: $any
+        received: $any
+        level: error
+        platform: javascript
+        server_name: $absent
+        release: "web-app@1.0.0"
+        environment: production
+        message: $absent
+        handled: true
+        exception.type: Error
+        exception.value: card declined for amount 1999
+        exception.module: $absent
+        exception.mechanism.type: generic
+        exception.mechanism.handled: true
+        exception.mechanism.synthetic: $absent
+        exceptions_count: 1
+        frames_count: 2
+        frame.filename: $re:http://127\.0\.0\.1:\d+/app\.min\.js
+        frame.abs_path: $absent
+        frame.module: $absent
+        frame.function: fc
+        frame.lineno: 15
+        frame.colno: 32007
+        frame.in_app: true
+        frame.context_line: $absent
+        user.id: $absent
+        user.ip_address: $client_ip
+        fingerprint: $absent
+        contexts.trace.trace_id: "$re:[0-9a-f]{32}"
+        contexts.trace.span_id: "$re:[0-9a-f]{16}"
+        sdk.name: sentry.javascript.browser
+        sdk.version: "11.20.0"
+        debug_ids:
+          - code_file: $re:http://127\.0\.0\.1:\d+/app\.min\.js
+            debug_id: "$re:[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}"

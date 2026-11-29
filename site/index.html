@@ -1,0 +1,1036 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Telltale: self-hosted, Sentry-compatible error tracking</title>
+<meta name="description" content="Telltale is a self-hosted, Sentry-compatible error tracker. Keep your Sentry SDKs and change only the DSN. One Go binary with the UI inside, SQLite, continuous encrypted backups, remote MCP for AI agents, no telemetry. MIT licensed.">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0c0c0b" media="(prefers-color-scheme: dark)">
+<meta property="og:title" content="Telltale: self-hosted, Sentry-compatible error tracking">
+<meta property="og:description" content="Keep your Sentry SDKs. Change one line. One Go binary, SQLite, encrypted backups, MCP for agents, no telemetry.">
+<meta property="og:image" content="assets/shots/issues-light.webp">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<style>
+:root{
+  --bg:#ffffff;--bg-soft:#f7f7f4;--bg-card:#ffffff;--ink:#121210;--ink-2:#3b3b37;--muted:#6b6b64;--line:#e6e5df;--line-2:#d9d8d0;
+  --mark:#ffd60a;--mark-ink:#14130f;--accent-ink:#8a6d00;--ok:#1f7a4d;--ok-bg:#e7f4ec;--err:#b42318;--err-bg:#fdecea;--warn-bg:#fff6cc;
+  --code-bg:#f7f7f4;--shadow:0 1px 2px rgba(20,20,15,.05),0 8px 24px -12px rgba(20,20,15,.16);
+  --shadow-lg:0 2px 4px rgba(20,20,15,.04),0 30px 60px -24px rgba(20,20,15,.28);
+  --sans:"Inter","Inter Variable",ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+  --mono:ui-monospace,"SF Mono",SFMono-Regular,Menlo,Consolas,"Liberation Mono",monospace;
+  --r:10px;--w:1200px;
+}
+@media (prefers-color-scheme:dark){
+  :root{--bg:#0c0c0b;--bg-soft:#141412;--bg-card:#151513;--ink:#f3f2ec;--ink-2:#d2d1c9;--muted:#9a998f;--line:#262522;--line-2:#33322e;
+  --mark:#ffd60a;--mark-ink:#14130f;--accent-ink:#ffd60a;--ok:#5fd39a;--ok-bg:#12271c;--err:#ff8a7a;--err-bg:#2c1512;--warn-bg:#2a2410;
+  --code-bg:#11110f;--shadow:0 1px 2px rgba(0,0,0,.4),0 8px 24px -12px rgba(0,0,0,.6);--shadow-lg:0 2px 4px rgba(0,0,0,.3),0 30px 70px -20px rgba(0,0,0,.75)}
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%;scroll-behavior:smooth;scroll-padding-top:72px}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 var(--sans);-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
+img{max-width:100%;height:auto;display:block}
+a{color:inherit}
+:focus-visible{outline:2px solid var(--ink);outline-offset:3px;border-radius:4px}
+code,kbd,pre{font-family:var(--mono)}
+.wrap{max-width:var(--w);margin:0 auto;padding:0 24px}
+.skip{position:absolute;left:-9999px;top:8px;z-index:100;background:var(--ink);color:var(--bg);padding:8px 14px;border-radius:8px}
+.skip:focus{left:8px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+
+/* nav */
+.nav{position:sticky;top:0;z-index:50;background:color-mix(in srgb,var(--bg) 82%,transparent);backdrop-filter:saturate(1.4) blur(12px);-webkit-backdrop-filter:saturate(1.4) blur(12px);border-bottom:1px solid transparent;transition:border-color .2s}
+.nav.scrolled{border-bottom-color:var(--line)}
+.nav .wrap{display:flex;align-items:center;gap:24px;height:64px}
+.brand{display:flex;align-items:center;gap:10px;font-weight:700;letter-spacing:-.01em;text-decoration:none;font-size:17px}
+.brand svg{width:28px;height:28px;flex:none}
+.nav ul{display:flex;gap:4px;list-style:none;margin:0 0 0 auto;padding:0}
+.nav ul a{display:block;padding:6px 12px;border-radius:8px;color:var(--ink-2);text-decoration:none;font-size:14.5px}
+.nav ul a:hover{background:var(--bg-soft);color:var(--ink)}
+.pill{display:inline-flex;align-items:center;gap:8px;background:var(--ink);color:var(--bg);text-decoration:none;font-weight:600;font-size:14px;padding:9px 16px;border-radius:999px;white-space:nowrap}
+.pill:hover{opacity:.88}
+@media (max-width:860px){.nav ul{display:none}.nav .pill{margin-left:auto}}
+
+/* buttons */
+.btn{display:inline-flex;align-items:center;gap:9px;padding:13px 20px;border-radius:10px;font-weight:600;font-size:15.5px;text-decoration:none;border:1px solid var(--line-2);background:var(--bg-card);color:var(--ink);transition:transform .15s,box-shadow .15s,background .15s}
+.btn:hover{transform:translateY(-1px);box-shadow:var(--shadow)}
+.btn.dark{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.btn svg{width:18px;height:18px;flex:none}
+
+/* hero */
+.hero{padding:72px 0 40px;position:relative;overflow:hidden}
+.hero::before{content:"";position:absolute;inset:-40% -20% auto auto;width:900px;height:900px;background:radial-gradient(closest-side,color-mix(in srgb,var(--mark) 22%,transparent),transparent 70%);pointer-events:none;opacity:.55}
+.hero .grid{display:grid;grid-template-columns:minmax(0,13fr) minmax(0,11fr);gap:48px;align-items:center;position:relative}
+.eyebrow{display:inline-flex;align-items:center;gap:8px;font:500 13px/1 var(--mono);color:var(--muted);border:1px solid var(--line);background:var(--bg-card);padding:7px 12px;border-radius:999px;margin-bottom:26px}
+.eyebrow b{width:7px;height:7px;border-radius:50%;background:var(--ok);display:inline-block;box-shadow:0 0 0 3px color-mix(in srgb,var(--ok) 25%,transparent)}
+h1{font-size:clamp(38px,4.6vw,64px);line-height:.98;letter-spacing:-.045em;margin:0 0 26px;font-weight:800}
+h1 span{display:block}
+mark,.hl{background:linear-gradient(transparent 8%,var(--mark) 8%,var(--mark) 92%,transparent 92%) no-repeat 0 0/100% 100%;color:var(--mark-ink);padding:0 .12em;margin:0 -.04em;border-radius:4px;-webkit-box-decoration-break:clone;box-decoration-break:clone}
+.js .hero mark{background-size:0% 100%;animation:sweep .9s .35s cubic-bezier(.6,0,.2,1) forwards}
+@keyframes sweep{to{background-size:100% 100%}}
+.lede{font-size:19px;line-height:1.6;color:var(--ink-2);max-width:520px;margin:0 0 32px}
+.ctas{display:flex;flex-wrap:wrap;gap:12px}
+.meta{display:flex;flex-wrap:wrap;gap:8px 18px;margin-top:28px;color:var(--muted);font-size:13.5px}
+.meta span{display:inline-flex;align-items:center;gap:7px}
+.meta svg{width:15px;height:15px}
+.hero-shot{perspective:1600px}
+.hero-shot .window{transform:rotateY(-9deg) rotateX(4deg) translateZ(0);transform-origin:left center;transition:transform .2s linear}
+@media (min-width:1100px){.hero-shot{margin-right:-140px}}
+@media (max-width:980px){.hero .grid{grid-template-columns:minmax(0,1fr);gap:44px}.hero-shot .window{transform:none}}
+
+/* window frame */
+.window{border:1px solid var(--line-2);border-radius:14px;background:var(--bg-card);box-shadow:var(--shadow-lg);overflow:hidden;position:relative}
+.window .bar{display:flex;align-items:center;gap:12px;height:38px;padding:0 14px;border-bottom:1px solid var(--line);background:var(--bg-soft);font:500 12.5px/1 var(--mono);color:var(--muted)}
+.window .dots{display:flex;gap:6px}.window .dots i{width:10px;height:10px;border-radius:50%;background:var(--line-2);display:block}
+.window .bar .t{color:var(--ink-2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+@media (max-width:600px){.window .bar .h,.chat .bar .h{display:none}}
+.window .bar .h{margin-left:auto;display:flex;gap:6px;align-items:center}
+kbd{font:500 11px/1 var(--mono);border:1px solid var(--line-2);border-bottom-width:2px;border-radius:5px;padding:3px 6px;background:var(--bg-card);color:var(--ink-2)}
+.window picture,.window img{display:block;width:100%}
+.glow{position:relative}
+.glow::after{content:"";position:absolute;inset:8% 6% -6% 6%;z-index:-1;background:radial-gradient(closest-side,color-mix(in srgb,var(--mark) 35%,transparent),transparent);filter:blur(30px);opacity:.6}
+
+/* sdk strip */
+.strip{padding:28px 0 8px}
+.strip .wrap{display:flex;flex-wrap:wrap;align-items:center;gap:10px 28px;justify-content:center;color:var(--muted);font-size:14px}
+.strip .sdk{font:600 14px/1 var(--mono);color:var(--ink-2);display:inline-flex;gap:8px;align-items:center}
+.strip .sdk i{width:6px;height:6px;border-radius:50%;background:var(--line-2)}
+.strip .sdk.t i{background:var(--ok)}
+
+/* sections */
+section{padding:104px 0}
+.section-soft{background:var(--bg-soft);border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.kicker{font:600 12.5px/1 var(--mono);text-transform:uppercase;letter-spacing:.09em;color:var(--accent-ink);margin:0 0 16px}
+h2{font-size:clamp(34px,4.4vw,54px);line-height:1.04;letter-spacing:-.035em;margin:0 0 22px;font-weight:800}
+h2 span{display:block}
+.p{font-size:18px;color:var(--ink-2);margin:0 0 28px;max-width:560px}
+.feature{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:72px;align-items:center}
+.feature.flip{grid-template-columns:minmax(0,7fr) minmax(0,5fr)}
+.feature.flip .copy{order:2}
+.feature + .feature{margin-top:140px}
+@media (max-width:980px){.feature,.feature.flip{grid-template-columns:minmax(0,1fr);gap:40px}.feature.flip .copy{order:0}.feature + .feature{margin-top:96px}}
+.checks{display:grid;grid-template-columns:1fr 1fr;gap:14px 24px;list-style:none;margin:0 0 30px;padding:0}
+.checks li{display:flex;gap:10px;font-size:15px;line-height:1.45;color:var(--ink-2)}
+.checks li::before{content:"";flex:none;width:18px;height:18px;margin-top:1px;border-radius:5px;background:var(--mark) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M4 8.5l2.6 2.5L12 5.5' fill='none' stroke='%2314130f' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/14px no-repeat}
+@media (max-width:520px){.checks{grid-template-columns:1fr}}
+.more{font-weight:600;text-decoration:none;display:inline-flex;gap:6px;align-items:center;border-bottom:1.5px solid var(--mark);padding-bottom:2px}
+.more:hover{gap:10px}
+.more{transition:gap .15s}
+.stack{position:relative}
+.stack .inset{position:absolute;right:-18px;bottom:-40px;width:58%;z-index:2}
+@media (max-width:700px){.stack .inset{position:relative;right:auto;bottom:auto;width:100%;margin-top:16px}}
+
+/* code */
+.tabs{border:1px solid var(--line-2);border-radius:12px;background:var(--bg-card);box-shadow:var(--shadow);overflow:hidden;margin:0 0 30px}
+.tablist{display:flex;gap:2px;padding:6px;border-bottom:1px solid var(--line);background:var(--bg-soft);overflow-x:auto}
+.tablist button{font:600 13px/1 var(--sans);border:0;background:transparent;color:var(--muted);padding:8px 11px;border-radius:7px;cursor:pointer;white-space:nowrap}
+.tablist button[aria-selected=true]{background:var(--bg-card);color:var(--ink);box-shadow:0 1px 2px rgba(0,0,0,.08)}
+.tabs pre{margin:0;padding:16px 18px;font-size:13px;line-height:1.7;overflow-x:auto;background:var(--code-bg)}
+.tabs [role=tabpanel][hidden]{display:none}
+.tabs .note{margin:0;padding:10px 18px;border-top:1px solid var(--line);font-size:12.5px;color:var(--muted)}
+.del{display:block;color:var(--err);background:var(--err-bg);margin:0 -18px;padding:0 18px;text-decoration:line-through;text-decoration-color:color-mix(in srgb,var(--err) 50%,transparent)}
+.add{display:block;color:var(--ok);background:var(--ok-bg);margin:0 -18px;padding:0 18px}
+.c{color:var(--muted)}.s{color:var(--accent-ink)}
+.add .s,.del .s{color:inherit}
+
+/* mcp transcript */
+.chat{border:1px solid var(--line-2);border-radius:14px;background:var(--bg-card);box-shadow:var(--shadow-lg);overflow:hidden;font-size:13.5px}
+.chat .bar{display:flex;align-items:center;gap:10px;height:38px;padding:0 14px;border-bottom:1px solid var(--line);background:var(--bg-soft);font:500 12.5px/1 var(--mono);color:var(--muted)}
+.chat .bar .h{margin-left:auto}
+.msgs{padding:18px;display:flex;flex-direction:column;gap:12px}
+.msg{display:grid;grid-template-columns:auto 1fr;gap:10px;align-items:start}
+.av{width:26px;height:26px;border-radius:7px;display:grid;place-items:center;font:700 10.5px/1 var(--mono);background:var(--bg-soft);border:1px solid var(--line-2);color:var(--ink-2)}
+.av.ag{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.av.hu{background:var(--mark);color:var(--mark-ink);border-color:var(--mark)}
+.bubble{border:1px solid var(--line);border-radius:10px;padding:10px 12px;background:var(--bg-card);min-width:0}
+.bubble .who{font:600 11.5px/1 var(--mono);color:var(--muted);margin-bottom:6px;display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.bubble code{font-size:12.5px;word-break:break-word}
+.bubble pre{margin:6px 0 0;font-size:12px;line-height:1.55;white-space:pre-wrap;word-break:break-word;color:var(--ink-2)}
+.bubble.wait{background:var(--warn-bg);border-color:color-mix(in srgb,var(--mark) 55%,var(--line))}
+.bubble.okb{background:var(--ok-bg);border-color:color-mix(in srgb,var(--ok) 35%,var(--line))}
+.tag{font:600 11px/1 var(--mono);padding:3px 6px;border-radius:5px;border:1px solid var(--line-2);color:var(--ink-2);background:var(--bg-card)}
+.tag.y{background:var(--mark);border-color:var(--mark);color:var(--mark-ink)}
+.tag.g{color:var(--ok);border-color:color-mix(in srgb,var(--ok) 40%,var(--line))}
+.js .chat.anim .msg{opacity:0;transform:translateY(8px);transition:opacity .45s,transform .45s}
+.js .chat.anim .msg.on{opacity:1;transform:none}
+
+/* terminal */
+.term{border-radius:14px;background:#0f0f0d;color:#e9e8e1;border:1px solid #2a2925;box-shadow:var(--shadow-lg);overflow:hidden;font:13px/1.65 var(--mono)}
+.term .bar{display:flex;align-items:center;gap:12px;height:38px;padding:0 14px;border-bottom:1px solid #2a2925;color:#8f8e86;font-size:12.5px}
+.term .bar .dots i{background:#3a3934}
+.term pre{margin:0;padding:18px 20px;min-height:430px;white-space:pre-wrap;word-break:break-word;overflow:hidden}
+.term .pr{color:#ffd60a}.term .dim{color:#8f8e86}.term .ok{color:#6ee7a8}.term .wa{color:#ffcf5c}.term .us{color:#fff}
+.term .cur{display:inline-block;width:8px;height:15px;background:#ffd60a;vertical-align:-2px;animation:blink 1s steps(1) infinite}
+@keyframes blink{50%{opacity:0}}
+
+/* numbers */
+.numbers .head{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,5fr);gap:48px;align-items:end;margin-bottom:56px}
+@media (max-width:900px){.numbers .head{grid-template-columns:minmax(0,1fr);gap:12px}}
+.big{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border-top:1px solid var(--line-2)}
+.big > div{padding:32px 28px 30px 0;border-bottom:1px solid var(--line-2)}
+.big > div + div{padding-left:28px;border-left:1px solid var(--line-2)}
+.big > div:nth-child(3n+1){padding-left:0;border-left:0}
+.big .n{font-size:clamp(44px,5.4vw,72px);font-weight:800;letter-spacing:-.045em;line-height:1;margin-bottom:12px;font-variant-numeric:tabular-nums}
+.big .n small{font-size:.42em;letter-spacing:-.01em;font-weight:700;color:var(--muted);margin-left:4px}
+.big .l{font-weight:600;font-size:15.5px;margin-bottom:4px}
+.big .d{color:var(--muted);font-size:14px;line-height:1.5}
+@media (max-width:860px){.big{grid-template-columns:1fr 1fr}.big > div,.big > div + div{padding:26px 18px 24px 0;border-left:0}.big > div:nth-child(2n){padding-left:18px;border-left:1px solid var(--line-2)}}
+@media (max-width:520px){.big{grid-template-columns:1fr}.big > div:nth-child(2n){padding-left:0;border-left:0}}
+.fine{color:var(--muted);font-size:13.5px;margin-top:22px;max-width:860px}
+
+/* architecture */
+.arch{border:1px solid var(--line-2);border-radius:14px;background:var(--bg-card);box-shadow:var(--shadow);padding:18px}
+.arch svg{width:100%;height:auto;display:block}
+.arch text{font-family:var(--sans);fill:var(--ink)}
+.arch .m{font-family:var(--mono);fill:var(--muted);font-size:11px}
+.arch .box{fill:var(--bg-soft);stroke:var(--line-2)}
+.arch .bin{fill:none;stroke:var(--ink);stroke-width:1.5;stroke-dasharray:5 4}
+.arch .hot{fill:var(--mark);stroke:var(--mark)}
+.arch .hot + text{fill:var(--mark-ink)}
+.arch .flow{stroke:var(--ink-2);stroke-width:1.5;fill:none;stroke-dasharray:4 5}
+.js .arch .flow{animation:dash 1.2s linear infinite}
+@keyframes dash{to{stroke-dashoffset:-18}}
+.arch .ah{fill:var(--ink-2)}
+
+/* privacy card */
+.netlog{border:1px solid var(--line-2);border-radius:14px;background:var(--bg-card);box-shadow:var(--shadow-lg);overflow:hidden}
+.netlog table{width:100%;border-collapse:collapse;font-size:13px}
+.netlog th{font:600 11.5px/1 var(--mono);text-transform:uppercase;letter-spacing:.06em;color:var(--muted);text-align:left;padding:12px 16px;border-bottom:1px solid var(--line)}
+.netlog td{padding:11px 16px;border-bottom:1px solid var(--line);vertical-align:top}
+.netlog td:first-child{font:600 12px/1.4 var(--mono);white-space:nowrap}
+.netlog td:last-child{color:var(--muted)}
+@media (max-width:560px){.netlog td:first-child{white-space:normal;word-break:break-word}.netlog td,.netlog th{padding:10px 12px}}
+.netlog tr.none td{color:var(--ok);font-weight:600;background:var(--ok-bg);border-bottom:0}
+.netlog .modes{display:flex;flex-wrap:wrap;gap:8px;padding:14px 16px;border-top:1px solid var(--line);background:var(--bg-soft)}
+.modes .tag{font-size:12px;padding:5px 8px}
+
+/* everything grid */
+.cat{display:grid;grid-template-columns:200px minmax(0,1fr);gap:32px;padding:36px 0;border-top:1px solid var(--line-2)}
+.cat:first-of-type{border-top:0}
+.cat h3{margin:0;font-size:20px;letter-spacing:-.02em;position:sticky;top:84px;align-self:start}
+.cat h3 small{display:block;font:500 12.5px/1.5 var(--mono);color:var(--muted);letter-spacing:0;margin-top:6px}
+.cards{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
+@media (max-width:1100px){.cards{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media (max-width:900px){.cat{grid-template-columns:minmax(0,1fr);gap:18px}.cat h3{position:static}}
+@media (max-width:700px){.cards{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:420px){.cards{grid-template-columns:1fr}}
+.card{border:1px solid var(--line);border-radius:var(--r);background:var(--bg-card);padding:14px;transition:border-color .15s,transform .15s,box-shadow .15s}
+.card:hover{border-color:var(--line-2);transform:translateY(-2px);box-shadow:var(--shadow)}
+.card h4{margin:12px 0 4px;font-size:14.5px;letter-spacing:-.01em}
+.card p{margin:0;color:var(--muted);font-size:13.2px;line-height:1.5}
+.ill{height:74px;border-radius:7px;background:var(--bg-soft);border:1px solid var(--line);padding:10px;display:flex;flex-wrap:wrap;align-content:center;gap:5px;overflow:hidden;font:600 10.5px/1 var(--mono)}
+.ill .ch{padding:4px 6px;border-radius:5px;border:1px solid var(--line-2);background:var(--bg-card);color:var(--ink-2);white-space:nowrap}
+.ill .ch.y{background:var(--mark);border-color:var(--mark);color:var(--mark-ink)}
+.ill .ch.g{background:var(--ok-bg);border-color:transparent;color:var(--ok)}
+.ill .ch.r{background:var(--err-bg);border-color:transparent;color:var(--err)}
+.ill .ch.x{text-decoration:line-through;color:var(--muted)}
+.ill.code{align-content:center;font-weight:500;font-size:11px;color:var(--ink-2);white-space:nowrap}
+.ill.code span{display:block;width:100%;overflow:hidden;text-overflow:ellipsis}
+.ill.bars{align-items:flex-end;align-content:stretch;flex-wrap:nowrap;gap:3px;padding-bottom:10px}
+.ill.bars i{flex:1;background:var(--line-2);border-radius:2px 2px 0 0;display:block}
+.ill.bars i.y{background:var(--mark)}
+.ill.rows{flex-direction:column;flex-wrap:nowrap;align-content:stretch;justify-content:center;gap:4px;font-weight:500}
+.ill.rows div{display:flex;justify-content:space-between;gap:8px;border-bottom:1px dashed var(--line-2);padding-bottom:3px;color:var(--ink-2)}
+.ill.rows div:last-child{border-bottom:0}
+.ill.rows b{font-weight:700;color:var(--ink)}
+.ill.tog{justify-content:space-between;align-content:center;flex-wrap:nowrap;align-items:center;font-weight:600;color:var(--ink-2)}
+.sw{width:30px;height:18px;border-radius:9px;background:var(--mark);position:relative;flex:none}
+.sw::after{content:"";position:absolute;right:2px;top:2px;width:14px;height:14px;border-radius:50%;background:#fff}
+.sw.off{background:var(--line-2)}.sw.off::after{right:auto;left:2px}
+
+/* quick start */
+.qs{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:64px;align-items:center}
+@media (max-width:980px){.qs{grid-template-columns:minmax(0,1fr);gap:36px}}
+.steps{list-style:none;margin:0 0 30px;padding:0;counter-reset:s}
+.steps li{counter-increment:s;display:grid;grid-template-columns:32px 1fr;gap:12px;padding:12px 0;border-top:1px solid var(--line)}
+.steps li::before{content:counter(s);width:26px;height:26px;border-radius:7px;background:var(--ink);color:var(--bg);display:grid;place-items:center;font:700 12px/1 var(--mono)}
+.steps b{display:block}
+.steps span{color:var(--muted);font-size:14.5px}
+.steps code{font-size:13px;background:var(--bg-soft);border:1px solid var(--line);padding:1px 5px;border-radius:5px}
+
+/* credits */
+.credits{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px}
+@media (max-width:900px){.credits{grid-template-columns:minmax(0,1fr)}}
+.credits div{border:1px solid var(--line);border-radius:12px;background:var(--bg-card);overflow:hidden}
+.credits h3{margin:0;padding:14px 16px;font-size:14px;border-bottom:1px solid var(--line);background:var(--bg-soft);display:flex;justify-content:space-between}
+.credits h3 small{font:500 12px/1.6 var(--mono);color:var(--muted)}
+.credits table{width:100%;border-collapse:collapse;font-size:14px}
+.credits td{padding:9px 16px;border-bottom:1px solid var(--line)}
+.credits tr:last-child td{border-bottom:0}
+.credits td:last-child{text-align:right;font:500 12px/1.6 var(--mono);color:var(--muted);white-space:nowrap}
+
+/* cta + footer */
+.final{text-align:center;padding:120px 0}
+.final h2{margin-left:auto;margin-right:auto;max-width:900px}
+.final .p{margin-left:auto;margin-right:auto}
+.final .ctas{justify-content:center}
+footer{border-top:1px solid var(--line);padding:40px 0 56px;font-size:14px;color:var(--muted)}
+footer .row{display:flex;flex-wrap:wrap;gap:16px 28px;align-items:center}
+footer ul{display:flex;flex-wrap:wrap;gap:6px 22px;list-style:none;margin:0 0 0 auto;padding:0}
+footer a{text-decoration:none;color:var(--ink-2)}
+footer a:hover{color:var(--ink);text-decoration:underline}
+footer .legal{margin:22px 0 0;max-width:900px;color:var(--ink-2)}
+
+/* reveal */
+.js .rv{opacity:0;transform:translateY(18px);transition:opacity .7s cubic-bezier(.2,.7,.2,1),transform .7s cubic-bezier(.2,.7,.2,1)}
+.js .rv.in{opacity:1;transform:none}
+@media (prefers-reduced-motion:reduce){
+  .js .rv,.js .chat.anim .msg{opacity:1!important;transform:none!important;transition:none!important}
+  .js .hero mark{animation:none;background-size:100% 100%}
+  .js .arch .flow,.term .cur{animation:none}
+  .hero-shot .window{transition:none}
+  .btn,.card,.more{transition:none}
+}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+
+<header class="nav" id="top">
+  <div class="wrap">
+    <a class="brand" href="#top" aria-label="Telltale, back to top">
+      <svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="7" fill="#ffd60a"/><path d="M5 17h5l3-7 5 13 3-6h6" stroke="#14130f" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg>
+      Telltale
+    </a>
+    <nav aria-label="Main">
+      <ul>
+        <li><a href="#features">Features</a></li>
+        <li><a href="#agents">Agents</a></li>
+        <li><a href="#everything">Everything</a></li>
+        <li><a href="#privacy">Privacy</a></li>
+        <li><a href="#thanks">Thanks</a></li>
+        <li><a href="https://github.com/ketanip/telltale">GitHub</a></li>
+      </ul>
+    </nav>
+    <a class="pill" href="https://github.com/ketanip/telltale/releases/latest">
+      <svg width="15" height="15" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v12m0 0l-5-5m5 5l5-5M5 20h14"/></svg>
+      Download
+    </a>
+  </div>
+</header>
+
+<main id="main">
+
+<!-- HERO -->
+<section class="hero" aria-labelledby="hero-title">
+  <div class="wrap grid">
+    <div>
+      <p class="eyebrow"><b aria-hidden="true"></b> v1 · self-hosted · MIT licensed</p>
+      <h1 id="hero-title"><span>Catch every error.</span><span><mark>Keep</mark> your SDKs.</span><span>Own your data.</span></h1>
+      <p class="lede">Telltale is a self-hosted, Sentry-compatible error tracker. Your apps keep their Sentry SDKs and change one line: the DSN. One Go binary with the UI inside, SQLite on your own disk, encrypted backups streaming out with Litestream.</p>
+      <div class="ctas">
+        <a class="btn dark" href="https://github.com/ketanip/telltale/releases/latest">
+          <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v12m0 0l-5-5m5 5l5-5M5 20h14"/></svg>
+          Download for Linux &amp; macOS
+        </a>
+        <a class="btn" href="https://github.com/ketanip/telltale">
+          <svg viewBox="0 0 24 24" aria-hidden="true" fill="currentColor"><path d="M12 .5a11.5 11.5 0 0 0-3.64 22.41c.58.1.79-.25.79-.56v-2c-3.2.7-3.88-1.37-3.88-1.37-.52-1.33-1.28-1.69-1.28-1.69-1.05-.72.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.77 2.7 1.26 3.36.96.1-.75.4-1.26.73-1.55-2.55-.29-5.24-1.28-5.24-5.68 0-1.26.45-2.28 1.19-3.09-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.17 1.18a11 11 0 0 1 5.77 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.59.23 2.76.11 3.05.74.81 1.19 1.83 1.19 3.09 0 4.41-2.69 5.38-5.25 5.67.41.36.78 1.06.78 2.14v3.17c0 .31.21.67.8.56A11.5 11.5 0 0 0 12 .5z"/></svg>
+          Star on GitHub
+        </a>
+      </div>
+      <div class="meta">
+        <span><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="4" width="16" height="16" rx="3"/></svg>One static binary</span>
+        <span><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2"><ellipse cx="12" cy="6" rx="7" ry="3"/><path d="M5 6v12c0 1.7 3.1 3 7 3s7-1.3 7-3V6"/></svg>SQLite + Litestream</span>
+        <span><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M5.6 5.6l12.8 12.8"/></svg>No telemetry</span>
+      </div>
+    </div>
+    <div class="hero-shot glow">
+      <div class="window" id="heroWindow">
+        <div class="bar"><span class="dots" aria-hidden="true"><i></i><i></i><i></i></span><span class="t">Issues · all projects</span><span class="h" aria-hidden="true"><kbd>j</kbd><kbd>k</kbd> move <kbd>e</kbd> resolve</span></div>
+        <picture>
+          <source srcset="assets/shots/issues-dark.webp" media="(prefers-color-scheme: dark)">
+          <img src="assets/shots/issues-light.webp" width="1600" height="1000" fetchpriority="high" alt="The Telltale issues screen: errors from three projects grouped into issues, sorted by event count, with status, events, users and assignee columns and keyboard shortcuts for move, select, resolve and ignore.">
+        </picture>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="strip" aria-label="Sentry SDKs">
+  <div class="wrap">
+    <span>Speaks the Sentry envelope protocol your SDK already uses:</span>
+    <span class="sdk t"><i></i>Python</span><span class="sdk t"><i></i>Node</span><span class="sdk t"><i></i>Browser JS</span><span class="sdk"><i></i>Go</span><span class="sdk"><i></i>Ruby</span><span class="sdk"><i></i>PHP</span><span class="sdk"><i></i>Java</span><span class="sdk"><i></i>.NET</span>
+  </div>
+</div>
+
+<!-- FEATURES -->
+<section id="features" aria-labelledby="f1">
+  <div class="wrap">
+
+    <div class="feature rv">
+      <div class="copy">
+        <p class="kicker">Issues &amp; grouping</p>
+        <h2 id="f1"><span>Change one line.</span><span>Keep your SDK.</span></h2>
+        <p class="p">Point the DSN at your own server and nothing else changes. Events are grouped into issues, regressions reopen them, and search finds the one you care about in milliseconds.</p>
+        <div class="tabs" id="sdkTabs">
+          <div class="tablist" role="tablist" aria-label="SDK examples">
+            <button role="tab" id="t-py" aria-controls="p-py" aria-selected="true">Python</button>
+            <button role="tab" id="t-node" aria-controls="p-node" aria-selected="false" tabindex="-1">Node</button>
+            <button role="tab" id="t-br" aria-controls="p-br" aria-selected="false" tabindex="-1">Browser</button>
+            <button role="tab" id="t-go" aria-controls="p-go" aria-selected="false" tabindex="-1">Go</button>
+            <button role="tab" id="t-rb" aria-controls="p-rb" aria-selected="false" tabindex="-1">Ruby</button>
+            <button role="tab" id="t-php" aria-controls="p-php" aria-selected="false" tabindex="-1">PHP</button>
+          </div>
+          <div role="tabpanel" id="p-py" aria-labelledby="t-py"><pre><code>import sentry_sdk
+sentry_sdk.init(
+<span class="del">    dsn=<span class="s">"https://&lt;key&gt;@o0.ingest.sentry.io/1"</span>,</span><span class="add">    dsn=<span class="s">"https://&lt;key&gt;@errors.example.com/1"</span>,</span>    release=<span class="s">"web-shop@1.4.2"</span>,
+)</code></pre></div>
+          <div role="tabpanel" id="p-node" aria-labelledby="t-node" hidden><pre><code>const Sentry = require(<span class="s">"@sentry/node"</span>);
+Sentry.init({
+<span class="del">  dsn: <span class="s">"https://&lt;key&gt;@o0.ingest.sentry.io/2"</span>,</span><span class="add">  dsn: <span class="s">"https://&lt;key&gt;@errors.example.com/2"</span>,</span>  release: <span class="s">"checkout-api@2.9.0"</span>,
+});</code></pre></div>
+          <div role="tabpanel" id="p-br" aria-labelledby="t-br" hidden><pre><code>import * as Sentry from <span class="s">"@sentry/browser"</span>;
+Sentry.init({
+<span class="del">  dsn: <span class="s">"https://&lt;key&gt;@o0.ingest.sentry.io/3"</span>,</span><span class="add">  dsn: <span class="s">"https://&lt;key&gt;@errors.example.com/3"</span>,</span>  release: <span class="s">"storefront@0.9.3"</span>,
+});</code></pre></div>
+          <div role="tabpanel" id="p-go" aria-labelledby="t-go" hidden><pre><code>err := sentry.Init(sentry.ClientOptions{
+<span class="del">	Dsn: <span class="s">"https://&lt;key&gt;@o0.ingest.sentry.io/4"</span>,</span><span class="add">	Dsn: <span class="s">"https://&lt;key&gt;@errors.example.com/4"</span>,</span>	Release: <span class="s">"billing@3.1.0"</span>,
+})</code></pre></div>
+          <div role="tabpanel" id="p-rb" aria-labelledby="t-rb" hidden><pre><code>Sentry.init do |config|
+<span class="del">  config.dsn = <span class="s">"https://&lt;key&gt;@o0.ingest.sentry.io/5"</span></span><span class="add">  config.dsn = <span class="s">"https://&lt;key&gt;@errors.example.com/5"</span></span>  config.release = <span class="s">"admin@7.2.0"</span>
+end</code></pre></div>
+          <div role="tabpanel" id="p-php" aria-labelledby="t-php" hidden><pre><code>\Sentry\init([
+<span class="del">    'dsn' =&gt; <span class="s">'https://&lt;key&gt;@o0.ingest.sentry.io/6'</span>,</span><span class="add">    'dsn' =&gt; <span class="s">'https://&lt;key&gt;@errors.example.com/6'</span>,</span>    'release' =&gt; <span class="s">'portal@2.0.4'</span>,
+]);</code></pre></div>
+          <p class="note">Telltale accepts <code>POST /api/&lt;project&gt;/envelope/</code>, which current Sentry SDKs use. Tested end to end with the real Python, Node and browser SDKs.</p>
+        </div>
+        <ul class="checks">
+          <li>Grouping into issues, with regressions</li>
+          <li>Search: <code>is:unresolved level:error</code></li>
+          <li>Resolve now, in a release or the next one</li>
+          <li>Snooze, ignore, merge, assign, comment</li>
+        </ul>
+        <a class="more" href="https://github.com/ketanip/telltale#quick-start">Read the quick start <span aria-hidden="true">→</span></a>
+      </div>
+      <div class="glow">
+        <div class="window">
+          <div class="bar"><span class="dots" aria-hidden="true"><i></i><i></i><i></i></span><span class="t">WEB-SHOP-7</span><span class="h" aria-hidden="true">stack trace · source context</span></div>
+          <picture>
+            <source srcset="assets/shots/issue-detail-dark.webp" media="(prefers-color-scheme: dark)">
+            <img src="assets/shots/issue-detail-light.webp" width="1400" height="816" loading="lazy" decoding="async" alt="An issue detail page for a ZeroDivisionError in shop/search.py: resolved in next release, claimed by the agent triage-bot, 19 events from 9 users, and the stack trace with source lines around the failing line.">
+          </picture>
+        </div>
+      </div>
+    </div>
+
+    <div class="feature flip rv">
+      <div class="copy">
+        <p class="kicker">Alerts &amp; monitors</p>
+        <h2><span>Hear about it once.</span><span>Where you work.</span></h2>
+        <p class="p">Rules fire on new issues, regressions, spikes, user counts and monitor failures. Telltale delivers to e-mail, Slack, Telegram or an HMAC-signed webhook, with throttling, escalation and a delivery log you can test from the UI.</p>
+        <ul class="checks">
+          <li>Cron monitors from SDK check-ins</li>
+          <li>Heartbeat URLs for plain cron jobs</li>
+          <li>Uptime checks and status badges</li>
+          <li>Signed webhooks, weekly digest</li>
+        </ul>
+        <a class="more" href="https://github.com/ketanip/telltale#features">See every alert trigger <span aria-hidden="true">→</span></a>
+      </div>
+      <div class="stack">
+        <div class="window glow">
+          <div class="bar"><span class="dots" aria-hidden="true"><i></i><i></i><i></i></span><span class="t">Monitors</span><span class="h" aria-hidden="true">cron · heartbeat · uptime</span></div>
+          <picture>
+            <source srcset="assets/shots/monitors-dark.webp" media="(prefers-color-scheme: dark)">
+            <img src="assets/shots/monitors-light.webp" width="1400" height="745" loading="lazy" decoding="async" alt="The monitors screen with two cron monitors, a heartbeat monitor and an uptime check, their schedules, ok, error and missed states, and a crontab example for pinging a heartbeat URL.">
+          </picture>
+        </div>
+        <div class="window inset">
+          <div class="bar"><span class="dots" aria-hidden="true"><i></i><i></i><i></i></span><span class="t">Alert rules</span></div>
+          <picture>
+            <source srcset="assets/shots/alerts-dark.webp" media="(prefers-color-scheme: dark)">
+            <img src="assets/shots/alerts-light.webp" width="1400" height="355" loading="lazy" decoding="async" alt="Two alert rules, New issue and Regression, sending to an on-call webhook and a Slack channel.">
+          </picture>
+        </div>
+      </div>
+    </div>
+
+    <div class="feature rv">
+      <div class="copy">
+        <p class="kicker">Releases &amp; source maps</p>
+        <h2><span>Ship, then know</span><span>if it held.</span></h2>
+        <p class="p">Set a <code>release</code> in your SDK and Telltale tracks crash-free sessions and users per release. Upload source maps with <code>sentry-cli</code> as you do today: minified browser stacks are mapped back before grouping.</p>
+        <ul class="checks">
+          <li>Crash-free sessions and users</li>
+          <li>Deploys and environments</li>
+          <li>Source maps by debug ID or release file</li>
+          <li>“Resolve in next release”</li>
+        </ul>
+        <a class="more" href="https://github.com/ketanip/telltale#features">How releases work <span aria-hidden="true">→</span></a>
+      </div>
+      <div class="glow">
+        <div class="window">
+          <div class="bar"><span class="dots" aria-hidden="true"><i></i><i></i><i></i></span><span class="t">Release web-shop@1.4.2</span><span class="h" aria-hidden="true">release health</span></div>
+          <picture>
+            <source srcset="assets/shots/release-dark.webp" media="(prefers-color-scheme: dark)">
+            <img src="assets/shots/release-light.webp" width="1400" height="899" loading="lazy" decoding="async" alt="A release page for web-shop@1.4.2 showing 98.83% crash-free sessions, 95.95% crash-free users over 600 sessions, a crash-free chart and one production deploy.">
+          </picture>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<!-- AGENTS -->
+<section id="agents" class="section-soft" aria-labelledby="ag">
+  <div class="wrap">
+    <div class="feature flip">
+      <div class="copy rv">
+        <p class="kicker">AI agents, with a human in the loop</p>
+        <h2 id="ag"><span>Let agents triage.</span><span>You keep the <span class="hl" style="display:inline">keys</span>.</span></h2>
+        <p class="p">A remote MCP server at <code>/mcp</code> exposes the same API the UI uses. Each agent token has a trust level: <code>read_only</code>, <code>approval</code> or <code>full</code>. With approval, every change becomes a proposal a person approves, and the activity log always shows the agent as an agent.</p>
+        <ul class="checks">
+          <li>Claims with leases, so agents don't collide</li>
+          <li>Structured notes: root cause, fix plan, handoff</li>
+          <li>Link the fix PR; a CI hook can resolve on merge</li>
+          <li>Daily action budgets and rate limits per agent</li>
+        </ul>
+        <a class="more" href="https://github.com/ketanip/telltale#api-cli-and-mcp">Connect an agent <span aria-hidden="true">→</span></a>
+      </div>
+      <div class="rv">
+        <div class="chat anim" id="chat" aria-label="An MCP session where an agent proposes a change and a person approves it">
+          <div class="bar"><span class="dots" aria-hidden="true" style="display:flex;gap:6px"><i style="width:10px;height:10px;border-radius:50%;background:var(--line-2);display:block"></i><i style="width:10px;height:10px;border-radius:50%;background:var(--line-2);display:block"></i><i style="width:10px;height:10px;border-radius:50%;background:var(--line-2);display:block"></i></span>POST /mcp · triage-bot<span class="h">trust: approval</span></div>
+          <div class="msgs">
+            <div class="msg"><span class="av ag" aria-hidden="true">TB</span><div class="bubble"><div class="who">triage-bot <span class="tag">tools/call</span></div><code>claim_issue {"issue":"WEB-SHOP-7","lease_minutes":30}</code></div></div>
+            <div class="msg"><span class="av" aria-hidden="true">TT</span><div class="bubble"><div class="who">telltale</div><pre>{"claim":{"holder_type":"agent","holder_name":"triage-bot","expires_at":"…15:05:00Z"},"renewed":false}</pre></div></div>
+            <div class="msg"><span class="av ag" aria-hidden="true">TB</span><div class="bubble"><div class="who">triage-bot <span class="tag">add_issue_note</span> <span class="tag">root_cause · 0.9</span></div><pre>page_of() sets per_page to 0 when page &lt; 0, so the floor division fails.</pre></div></div>
+            <div class="msg"><span class="av ag" aria-hidden="true">TB</span><div class="bubble"><div class="who">triage-bot <span class="tag">tools/call</span></div><code>resolve_issue {"issue":"WEB-SHOP-7","resolution":"in_next_release"}</code></div></div>
+            <div class="msg"><span class="av" aria-hidden="true">TT</span><div class="bubble wait"><div class="who">telltale <span class="tag y">approval_required</span></div><pre>Approval required: this change became proposal 2. A person must approve it in Telltale before it happens. Check it later with get_proposal (proposal_id 2); do not retry the change.</pre></div></div>
+            <div class="msg"><span class="av hu" aria-hidden="true">A</span><div class="bubble"><div class="who">admin <span class="tag">via ui</span></div><code>Agents → Proposals → Approve</code></div></div>
+            <div class="msg"><span class="av" aria-hidden="true">LOG</span><div class="bubble okb"><div class="who">activity log</div><code>issue.resolve · triage-bot <span class="tag">agent</span> <span class="tag">via mcp</span> <span class="tag g">approved_by admin</span></code></div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="stack rv" style="margin-top:72px">
+      <div class="window glow">
+        <div class="bar"><span class="dots" aria-hidden="true"><i></i><i></i><i></i></span><span class="t">Activity log</span><span class="h" aria-hidden="true">append-only · every actor, every channel</span></div>
+        <picture>
+          <source srcset="assets/shots/activity-dark.webp" media="(prefers-color-scheme: dark)">
+          <img src="assets/shots/activity-light.webp" width="1600" height="1141" loading="lazy" decoding="async" alt="The activity log listing changes by the admin via the UI, by the monitors system and by the agent triage-bot via MCP with trust level approval, including the proposal that the admin approved.">
+        </picture>
+      </div>
+      <div class="window inset">
+        <div class="bar"><span class="dots" aria-hidden="true"><i></i><i></i><i></i></span><span class="t">Agents · Proposals</span></div>
+        <picture>
+          <source srcset="assets/shots/agents-dark.webp" media="(prefers-color-scheme: dark)">
+          <img src="assets/shots/agents-light.webp" width="1400" height="556" loading="lazy" decoding="async" alt="Two pending proposals from triage-bot via MCP, each with Approve and Reject buttons, one showing the JSON payload for linking a fix.">
+        </picture>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- NUMBERS -->
+<section class="numbers" aria-labelledby="nums">
+  <div class="wrap">
+    <div class="head rv">
+      <div>
+        <p class="kicker">Measured, not promised</p>
+        <h2 id="nums"><span>8,500 events a second.</span><span>Into one SQLite file.</span></h2>
+      </div>
+      <p class="p" style="margin:0">Live load tests replayed recorded SDK traffic over HTTP against a real <code>telltale serve</code> with default settings. When the single writer is full, Telltale answers 429 instead of growing memory.</p>
+    </div>
+    <div class="big rv">
+      <div><div class="n" data-count="8570">8,570</div><div class="l">events stored per second</div><div class="d">at 10,000 envelopes/s offered; every error event accepted</div></div>
+      <div><div class="n"><span data-count="0.89" data-dec="2">0.89</span><small>ms</small></div><div class="l">ingest p99 at 8,000 envelopes/s</div><div class="d">about 7,000 error events/s plus check-ins and sessions; queue never above 2</div></div>
+      <div><div class="n"><span data-count="0.92" data-dec="2">0.92</span><small>ms</small></div><div class="l">issue list p99 while ingesting</div><div class="d">at 2,000 envelopes/s; full-text search p99 12.8 ms</div></div>
+      <div><div class="n" data-count="44">44</div><div class="l">live SDK conformance fixtures</div><div class="d">real Python, Node and browser Sentry SDKs against a built server</div></div>
+      <div><div class="n" data-count="150">150</div><div class="l">API operations</div><div class="d">OpenAPI 3.1; the UI, Restish and MCP all go through them</div></div>
+      <div><div class="n" data-count="5000">5,000</div><div class="l">events/s planning figure</div><div class="d">about 430 million a day per server, with headroom for UI, retention and backups</div></div>
+    </div>
+    <p class="fine">Hardware: one Apple M5 laptop (4 performance + 6 efficiency cores, 16 GiB, internal SSD), pure-Go SQLite, the load generator running on the same machine, backups and the embedded UI off during the runs. Your hardware, disk and traffic will differ: measure before you size a server.</p>
+  </div>
+</section>
+
+<!-- ONE BINARY + BACKUPS -->
+<section class="section-soft" aria-labelledby="ob">
+  <div class="wrap">
+    <div class="feature">
+      <div class="copy rv">
+        <p class="kicker">One binary · continuous backups</p>
+        <h2 id="ob"><span>No Kafka. No Redis.</span><span>No ClickHouse.</span></h2>
+        <p class="p">A static binary with the UI inside, SQLite in WAL mode on local disk, and Litestream built in. Every committed change is copied to S3 or a second disk about once a second, encrypted before it leaves the server, restorable to any second in the window.</p>
+        <ul class="checks">
+          <li>S3, S3-compatible or a second disk</li>
+          <li>XChaCha20-Poly1305 encryption at the source</li>
+          <li>Point-in-time restore to a new file</li>
+          <li>Automatic test-restore every 24 hours</li>
+        </ul>
+        <a class="more" href="https://github.com/ketanip/telltale#backups">Backups, step by step <span aria-hidden="true">→</span></a>
+      </div>
+      <div class="rv" style="display:grid;gap:18px">
+        <figure class="arch" style="margin:0">
+          <svg viewBox="0 0 640 330" role="img" aria-labelledby="archT archD">
+            <title id="archT">How Telltale is put together</title>
+            <desc id="archD">Sentry SDKs send envelopes to the ingest module inside one binary. The processor symbolicates and groups events, a bounded queue feeds a single batch writer, which writes to SQLite. Litestream replicates the database to S3 or a file replica. The web UI, Restish and MCP all use the management API in the same binary. Alerts go out to e-mail, Slack, Telegram and webhooks.</desc>
+            <defs><marker id="arr" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto"><path class="ah" d="M0 0L8 4L0 8z"/></marker></defs>
+            <rect class="box" x="8" y="40" width="112" height="120" rx="10"/>
+            <text x="64" y="66" text-anchor="middle" font-size="13" font-weight="700">Sentry SDKs</text>
+            <text class="m" x="64" y="90" text-anchor="middle">python</text><text class="m" x="64" y="106" text-anchor="middle">node · browser</text><text class="m" x="64" y="122" text-anchor="middle">go · ruby · php</text><text class="m" x="64" y="140" text-anchor="middle">sentry-cli</text>
+            <rect class="box" x="8" y="196" width="112" height="100" rx="10"/>
+            <text x="64" y="222" text-anchor="middle" font-size="13" font-weight="700">You &amp; agents</text>
+            <text class="m" x="64" y="246" text-anchor="middle">web UI</text><text class="m" x="64" y="262" text-anchor="middle">restish CLI</text><text class="m" x="64" y="278" text-anchor="middle">MCP clients</text>
+            <rect class="bin" x="150" y="14" width="330" height="302" rx="14"/>
+            <text class="m" x="166" y="34">telltale · one static binary</text>
+            <rect class="box" x="166" y="52" width="92" height="40" rx="8"/><text x="212" y="77" text-anchor="middle" font-size="12.5" font-weight="600">ingest</text>
+            <rect class="box" x="272" y="52" width="92" height="40" rx="8"/><text x="318" y="70" text-anchor="middle" font-size="12.5" font-weight="600">process</text><text class="m" x="318" y="84" text-anchor="middle">map · group</text>
+            <rect class="box" x="378" y="52" width="88" height="40" rx="8"/><text x="422" y="77" text-anchor="middle" font-size="12.5" font-weight="600">queue</text>
+            <rect class="hot" x="300" y="122" width="166" height="40" rx="8"/><text x="383" y="147" text-anchor="middle" font-size="12.5" font-weight="700">single batch writer</text>
+            <rect class="box" x="300" y="190" width="166" height="44" rx="8"/><text x="383" y="210" text-anchor="middle" font-size="12.5" font-weight="700">SQLite</text><text class="m" x="383" y="225" text-anchor="middle">WAL · local disk</text>
+            <rect class="box" x="166" y="190" width="116" height="44" rx="8"/><text x="224" y="210" text-anchor="middle" font-size="12.5" font-weight="600">API</text><text class="m" x="224" y="225" text-anchor="middle">OpenAPI · /mcp</text>
+            <rect class="box" x="166" y="256" width="116" height="44" rx="8"/><text x="224" y="276" text-anchor="middle" font-size="12.5" font-weight="600">alerts</text><text class="m" x="224" y="291" text-anchor="middle">event bus</text>
+            <rect class="box" x="300" y="256" width="166" height="44" rx="8"/><text x="383" y="276" text-anchor="middle" font-size="12.5" font-weight="600">Litestream</text><text class="m" x="383" y="291" text-anchor="middle">encrypted · ~1 s</text>
+            <rect class="box" x="510" y="186" width="122" height="52" rx="10"/><text x="571" y="208" text-anchor="middle" font-size="12.5" font-weight="700">S3 / 2nd disk</text><text class="m" x="571" y="224" text-anchor="middle">point-in-time</text>
+            <rect class="box" x="510" y="250" width="122" height="62" rx="10"/><text x="571" y="272" text-anchor="middle" font-size="12.5" font-weight="700">Notify</text><text class="m" x="571" y="290" text-anchor="middle">e-mail · Slack</text><text class="m" x="571" y="302" text-anchor="middle">Telegram · webhook</text>
+            <path class="flow" d="M120 80H164" marker-end="url(#arr)"/>
+            <path class="flow" d="M258 72H270" marker-end="url(#arr)"/>
+            <path class="flow" d="M364 72H376" marker-end="url(#arr)"/>
+            <path class="flow" d="M422 92V120" marker-end="url(#arr)"/>
+            <path class="flow" d="M383 162V188" marker-end="url(#arr)"/>
+            <path class="flow" d="M120 246H164" marker-end="url(#arr)"/>
+            <path class="flow" d="M282 212H298" marker-end="url(#arr)"/>
+            <path class="flow" d="M383 234V254" marker-end="url(#arr)"/>
+            <path class="flow" d="M466 278H490V212H508" marker-end="url(#arr)"/>
+            <path class="flow" d="M282 278H292V310H496V286H508" marker-end="url(#arr)"/>
+          </svg>
+        </figure>
+        <div class="term" aria-label="Output of the backup now and backup verify commands">
+          <div class="bar"><span class="dots" aria-hidden="true" style="display:flex;gap:6px"><i style="width:10px;height:10px;border-radius:50%;display:block"></i><i style="width:10px;height:10px;border-radius:50%;display:block"></i><i style="width:10px;height:10px;border-radius:50%;display:block"></i></span>telltale backup</div>
+<pre style="min-height:0"><span class="pr">$</span> <span class="us">telltale backup now</span>
+<span class="dim">snapshot written to file:///mnt/backup-disk/telltale (encrypted): transaction 1, 761414 bytes</span>
+<span class="pr">$</span> <span class="us">telltale backup verify</span>
+<span class="dim">restoring the latest backup … into a temporary file…</span>
+integrity_check    <span class="ok">ok</span>
+table              backup rows  live rows
+issues             23           23
+events             235          235
+activity_log       86           86
+<span class="ok">backup verified in 34ms</span></pre>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- PRIVACY -->
+<section id="privacy" aria-labelledby="pv">
+  <div class="wrap">
+    <div class="feature flip">
+      <div class="copy rv">
+        <p class="kicker">Private by design</p>
+        <h2 id="pv"><span>It never phones home.</span><span>Not once.</span></h2>
+        <p class="p">The binary makes no outbound calls except the ones you configure, and a test checks that. Pick a data mode in <code>telltale.yml</code> and personal data is scrubbed before it is stored, not after.</p>
+        <ul class="checks">
+          <li>Scrubs passwords, auth headers, cookies, card numbers</li>
+          <li>IP addresses kept, anonymised or dropped</li>
+          <li>Erase or export one end user's events</li>
+          <li>Channel secrets encrypted, never returned by the API</li>
+        </ul>
+        <a class="more" href="https://github.com/ketanip/telltale#data-modes">Data modes explained <span aria-hidden="true">→</span></a>
+      </div>
+      <div class="rv">
+        <div class="netlog">
+          <div class="window" style="border:0;box-shadow:none;border-radius:0">
+            <div class="bar"><span class="dots" aria-hidden="true"><i></i><i></i><i></i></span><span class="t">Outbound connections</span><span class="h" aria-hidden="true">only what telltale.yml and you set up</span></div>
+          </div>
+          <table>
+            <caption class="sr">Every kind of outbound connection Telltale can make, and when</caption>
+            <thead><tr><th scope="col">Goes to</th><th scope="col">Only when</th></tr></thead>
+            <tbody>
+              <tr><td>your S3 bucket</td><td>backup.replica is s3 (encrypted first)</td></tr>
+              <tr><td>your SMTP server</td><td>an e-mail channel or the weekly digest</td></tr>
+              <tr><td>your Slack webhook</td><td>you add a Slack channel</td></tr>
+              <tr><td>Telegram Bot API</td><td>you add a Telegram channel</td></tr>
+              <tr><td>your webhook URL</td><td>signed with X-Telltale-Signature</td></tr>
+              <tr><td>your uptime targets</td><td>you add an uptime monitor (private addresses refused by default)</td></tr>
+              <tr><td>Let's Encrypt</td><td>server.tls.mode is auto</td></tr>
+              <tr class="none"><td>telemetry, analytics, update checks</td><td>never</td></tr>
+            </tbody>
+          </table>
+          <div class="modes" aria-label="Data modes">
+            <span class="tag">compliance.mode:</span><span class="tag">none</span><span class="tag y">gdpr</span><span class="tag">hipaa</span><span class="tag">strict</span>
+          </div>
+        </div>
+        <p class="fine" style="margin-top:14px">A data mode is a starting point of defaults that you can override, looser or stricter. It does not make a deployment lawful or fit for any purpose.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- QUICK START -->
+<section class="section-soft" aria-labelledby="qs">
+  <div class="wrap qs">
+    <div class="rv">
+      <p class="kicker">Quick start</p>
+      <h2 id="qs"><span>Running before</span><span>your coffee cools.</span></h2>
+      <ol class="steps">
+        <li><div><b>Download</b><span>Linux (amd64, arm64) or macOS (arm64, amd64) from Releases; check <code>sha256sums.txt</code>.</span></div></li>
+        <li><div><b><code>telltale init</code></b><span>A few questions, then <code>telltale.yml</code> next to the binary.</span></div></li>
+        <li><div><b><code>telltale migrate</code> and <code>serve</code></b><span>The first start prints a one-time admin password.</span></div></li>
+        <li><div><b>Swap the DSN</b><span>Create a project, copy its DSN, send a test error.</span></div></li>
+      </ol>
+      <div class="ctas">
+        <a class="btn dark" href="https://github.com/ketanip/telltale/releases/latest">Get the latest release</a>
+        <a class="btn" href="https://github.com/ketanip/telltale#run-as-a-service">Run as a service</a>
+      </div>
+    </div>
+    <div class="rv">
+      <div class="term" role="img" aria-label="A terminal session: telltale init asks for the public address, HTTPS mode, data folder, data mode and backups, then telltale migrate creates the database, telltale serve starts, and events arrive.">
+        <div class="bar"><span class="dots" aria-hidden="true" style="display:flex;gap:6px"><i style="width:10px;height:10px;border-radius:50%;display:block"></i><i style="width:10px;height:10px;border-radius:50%;display:block"></i><i style="width:10px;height:10px;border-radius:50%;display:block"></i></span>~/telltale</div>
+        <pre id="termOut" aria-hidden="true"></pre>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- EVERYTHING -->
+<section id="everything" aria-labelledby="ev">
+  <div class="wrap">
+    <div class="rv" style="max-width:760px;margin-bottom:40px">
+      <p class="kicker">Everything inside</p>
+      <h2 id="ev"><span>A focused v1.</span><span>Still a lot in the box.</span></h2>
+      <p class="p">All 84 cards below are in the binary today. Not in v1: performance tracing, logs, session replay and profiling. Telltale accepts that data and drops it, so SDKs never break.</p>
+    </div>
+    <div class="cat rv">
+      <h3>Ingest<small>Sentry envelopes in · 8</small></h3>
+      <div class="cards">
+        <article class="card"><div class="ill code" aria-hidden="true"><span>POST /api/{project}/envelope/</span><span>200 OK  · unknown items: dropped</span></div><h4>Envelope endpoint</h4><p>The endpoint current Sentry SDKs use. Unsupported item types are accepted and dropped, never rejected.</p></article>
+        <article class="card"><div class="ill" aria-hidden="true"><span class="ch y">gzip</span><span class="ch">deflate</span><span class="ch">br</span><span class="ch">zstd</span></div><h4>Compressed payloads</h4><p>gzip, deflate, Brotli and zstd request bodies are decoded on the way in.</p></article>
+        <article class="card"><div class="ill" aria-hidden="true"><span class="ch y">browser extensions</span><span class="ch y">web crawlers</span><span class="ch">localhost</span><span class="ch">legacy browsers</span><span class="ch">message glob</span><span class="ch">release glob</span></div><h4>Inbound filters</h4><p>Drop noise per project before it is stored: extensions, crawlers, localhost, old browsers, message and release patterns.</p></article>
+        <article class="card"><div class="ill rows" aria-hidden="true"><div><span>daily cap</span><b>per project</b></div><div><span>back-pressure</span><b>429 + Retry-After</b></div><div><span>sessions</span><b>1,000 / min</b></div></div><h4>Rate limits and daily caps</h4><p>Per-project daily caps and back-pressure that SDKs honour, instead of unbounded memory.</p></article>
+        <article class="card"><div class="ill bars" aria-hidden="true"><i style="height:12%"></i><i style="height:14%"></i><i style="height:11%"></i><i style="height:13%"></i><i style="height:15%"></i><i style="height:12%"></i><i class="y" style="height:96%"></i><i class="y" style="height:88%"></i><i style="height:14%"></i><i style="height:12%"></i></div><h4>Spike sampling</h4><p>When a project suddenly runs far above its usual rate, events are sampled so one bad deploy cannot flood the disk.</p></article>
+        <article class="card"><div class="ill" aria-hidden="true"><span class="ch g">https://shop.example.com</span><span class="ch g">https://admin.example.com</span><span class="ch">*</span></div><h4>Allowed origins</h4><p>CORS for browser SDKs is set per project.</p></article>
+        <article class="card"><div class="ill rows" aria-hidden="true"><div><span>Default</span><b>active</b></div><div><span>CI</span><b>active</b></div><div><span>old-key</span><b>revoked</b></div></div><h4>DSN keys</h4><p>Several keys per project. Rotate or revoke one without touching the others.</p></article>
+        <article class="card"><div class="ill code" aria-hidden="true"><span>transaction · replay · profile</span><span>→ accepted, then dropped</span></div><h4>Never breaks an SDK</h4><p>Tracing, logs, replays and profiles are accepted and dropped in v1, so nothing on the client errors out.</p></article>
+      </div>
+    </div>
+    <div class="cat rv">
+      <h3>Triage<small>Issues and search · 16</small></h3>
+      <div class="cards">
+        <article class="card"><div class="ill rows" aria-hidden="true"><div><span>ZeroDivisionError</span><b>19</b></div><div><span>CardDeclined</span><b>42</b></div><div><span>KeyError &#x27;SPRING5&#x27;</span><b>20</b></div></div><h4>Grouping</h4><p>Events with the same cause become one issue with counts, users, first and last seen.</p></article>
+        <article class="card"><div class="ill" aria-hidden="true"><span class="ch g">resolved</span><span class="ch">→</span><span class="ch r">regressed</span></div><h4>Regressions</h4><p>An event for a resolved issue reopens it and can raise an alert.</p></article>
+        <article class="card"><div class="ill code" aria-hidden="true"><span>is:unresolved level:error</span><span>release:1.4.2 &quot;card declined&quot;</span></div><h4>Search language</h4><p>Filter by status, level, release, tags and free text (full-text, trigram index).</p></article>
+        <article class="card"><div class="ill bars" aria-hidden="true"><i class="y" style="height:90%"></i><i style="height:64%"></i><i style="height:41%"></i><i style="height:22%"></i><i style="height:12%"></i><i style="height:8%"></i></div><h4>Facets</h4><p>Top tag values for a search or for one issue: browsers, releases, regions, users.</p></article>
+        <article class="card"><div class="ill" aria-hidden="true"><span class="ch">now</span><span class="ch">in release</span><span class="ch y">in next release</span></div><h4>Resolve three ways</h4><p>Resolve now, in a given release, or in the next release you ship.</p></article>
+        <article class="card"><div class="ill" aria-hidden="true"><span class="ch">until Fri 09:00</span><span class="ch">100 more events</span><span class="ch y">50 more users</span></div><h4>Snooze</h4><p>Ignore an issue until a time, a number of events or a number of affected users.</p></article>
+        <article class="card"><div class="ill" aria-hidden="true"><span class="ch">ignore</span><span class="ch r">discard future events</span><span class="ch">stop discarding</span></div><h4>Ignore and discard</h4><p>Ignore forever, or drop an issue&#x27;s future events before they are stored.</p></article>
+        <article class="card"><div class="ill" aria-hidden="true"><span class="ch">WEB-SHOP-3</span><span class="ch">+</span><span class="ch">WEB-SHOP-9</span><span class="ch y">→ WEB-SHOP-3</span></div><h4>Merge</h4><p>Merge issues of the same project into one.</p></article>
+        <article class="card"><div class="ill" aria-hidden="true"><span class="ch">path shop/payments/*</span><span class="ch y">→ admin</span><span class="ch">url */checkout/*</span><span class="ch y">→ lead</span></div><h4>Ownership rules</h4><p>Ordered rules that assign new issues to a person by file path or URL pattern.</p></article>
+        <article class="card"><div class="ill" aria-hidden="true"><span class="ch">assign</span><span class="ch">watch</span><span class="ch">comment</span><span class="ch y">@admin</span></div><h4>Assign, watch, comment</h4><p>Assign to a person, watch an issue and discuss it in comments.</p></article>
+        <article class="card"><div class="ill" aria-hidden="true"><span class="ch">j</span><span class="ch">k</span><span class="ch">x</span><span class="ch">e</span><span class="ch">i</span><span class="ch y">⌘K</span></div><h4>Keyboard first</h4><p>Move, select, resolve and ignore from the keyboard; jump anywhere with the command palette.</p></article>
+        <article class="card"><div class="ill rows" aria-hidden="true"><div><span>selected</span><b>12 issues</b></div><div><span>action</span><b>resolve</b></div><div><span>mode</span><b>all or nothing</b></div></div><h4>Bulk actions</h4><p>Resolve, unresolve, ignore or assign many issues at once.</p></article>
+        <article class="card"><div class="ill" aria-hidden="true"><span class="ch">issue.resolve</span><span class="ch">issue.assign</span><span class="ch">issue.comment</span></div><h4>Issue timeline</h4><p>Every change to an issue, newest first, with who made it.</p></article>
+        <article class="card"><div class="ill code" aria-hidden="true"><span>## WEB-SHOP-7</span><span>ZeroDivisionError in page_of</span></div><h4>Copy as Markdown</h4><p>One click turns an issue and its latest event into compact Markdown, or JSON.</p></article>
+        <article class="card"><div class="ill" aria-hidden="true"><span class="ch y">CSV</span><span class="ch">JSON</span></div><h4>Export issues</h4><p>Export the issues matching a search. The export itself is recorded.</p></article>
+        <article class="card"><div class="ill" aria-hidden="true"><span class="ch">Light</span><span class="ch y">Dark</span><span class="ch">System</span></div><h4>Light and dark UI</h4><p>A React UI built with shadcn components, embedded in the binary.</p></article>
+      </div>
+    </div>
+    <div class="cat rv">
+      <h3>Alerts<small>Rules and channels · 8</small></h3>
+      <div class="cards">
+        <article class="card"><div class="ill" aria-hidden="true"><span class="ch y">issue_created</span><span class="ch">issue_regressed</span><span class="ch">issue_unsnoozed</span><span class="ch">frequency</span><span class="ch">user_count</span><span class="ch">monitor_failed</span><span class="ch">monitor_missed</span><span class="ch">monitor_recovered</span></div><h4>Alert triggers</h4><p>New issues, regressions, unsnoozes, frequency and user-count thresholds, and monitor state.</p></article>
+        <article class="card"><div class="ill" aria-hidden="true"><span class="ch">E-mail</span><span class="ch y">Slack</span><span class="ch">Telegram</span><span class="ch">Webhook</span></div><h4>Four channel kinds</h4><p>Send to e-mail (your SMTP), Slack, Telegram or any webhook.</p></article>
+        <article class="card"><div class="ill code" aria-hidden="true"><span>X-Telltale-Signature: sha256=…</span><span>X-Telltale-Timestamp: 1764…</span></div><h4>Signed webhooks</h4><p>HMAC-SHA-256 over timestamp and body, with a delivery id to dedupe.</p></article>
+        <article class="card"><div class="ill rows" aria-hidden="true"><div><span>throttle</span><b>30 min</b></div><div><span>escalate after</span><b>15 min</b></div><div><span>then</span><b>#oncall</b></div></div><h4>Throttle and escalate</h4><p>Limit repeats and escalate to other channels when nobody acts.</p></article>
+        <article class="card"><div class="ill tog" aria-hidden="true"><span>Mute alerts for WEB-SHOP-1</span><span class="sw"></span></div><h4>Mute one issue</h4><p>Silence an issue&#x27;s alerts and escalations until a time or until unmuted.</p></article>
+        <article class="card"><div class="ill rows" aria-hidden="true"><div><span>12:04 slack</span><b>delivered</b></div><div><span>12:04 webhook</span><b>delivered</b></div><div><span>11:58 email</span><b>retrying</b></div></div><h4>Delivery log and tests</h4><p>See every delivery and send a test message to a rule or a channel.</p></article>
+        <article class="card"><div class="ill" aria-hidden="true"><span class="ch">assignee</span><span class="ch y">watchers</span><span class="ch">owners</span></div><h4>Notify the right people</h4><p>Rules can also notify the assignee, watchers and owners.</p></article>
+        <article class="card"><div class="ill bars" aria-hidden="true"><i style="height:30%"></i><i style="height:45%"></i><i style="height:28%"></i><i style="height:60%"></i><i style="height:52%"></i><i style="height:40%"></i><i class="y" style="height:70%"></i></div><h4>Weekly digest</h4><p>A weekly e-mail with counts, top, new and regressed issues, and what is assigned to you.</p></article>
+      </div>
+    </div>
+    <div class="cat rv">
+      <h3>Monitors<small>Cron, heartbeat, uptime · 7</small></h3>
+      <div class="cards">
+        <article class="card"><div class="ill code" aria-hidden="true"><span>capture_checkin(</span><span>  monitor_slug=&#x27;nightly-invoices&#x27;)</span></div><h4>Cron monitors</h4><p>SDK check-ins with crontab or interval schedules, margins and max runtime.</p></article>
+        <article class="card"><div class="ill code" aria-hidden="true"><span>curl -fsS https://…/heartbeat/&lt;token&gt;</span><span>  ?status=error</span></div><h4>Heartbeat URLs</h4><p>A secret URL per monitor for jobs that have no SDK.</p></article>
+        <article class="card"><div class="ill" aria-hidden="true"><span class="ch g">GET https://example.com/</span><span class="ch">every 60 s</span><span class="ch">3 fails → down</span></div><h4>Uptime checks</h4><p>HTTP checks with thresholds. Private addresses are refused unless you allow them.</p></article>
+        <article class="card"><div class="ill" aria-hidden="true"><span class="ch g">ok</span><span class="ch r">error</span><span class="ch r">missed</span><span class="ch">timeout</span></div><h4>Health states</h4><p>Failure and recovery thresholds so one blip pages nobody.</p></article>
+        <article class="card"><div class="ill" aria-hidden="true"><span class="ch">pause</span><span class="ch">disable</span><span class="ch y">resume</span></div><h4>Pause and resume</h4><p>Pause during maintenance or keep a disabled monitor for its history.</p></article>
+        <article class="card"><div class="ill" aria-hidden="true"><span class="ch g">status: ok</span><span class="ch">badge.svg</span></div><h4>Status badges</h4><p>An SVG badge URL per monitor for READMEs and status pages; tokens rotate.</p></article>
+        <article class="card"><div class="ill bars" aria-hidden="true"><i style="height:100%"></i><i style="height:100%"></i><i style="height:100%"></i><i class="y" style="height:92%"></i><i style="height:100%"></i><i style="height:100%"></i><i style="height:100%"></i><i style="height:100%"></i><i style="height:100%"></i><i style="height:100%"></i><i style="height:100%"></i><i style="height:100%"></i></div><h4>Uptime history</h4><p>Hourly uptime per monitor.</p></article>
+      </div>
+    </div>
+    <div class="cat rv">
+      <h3>Releases<small>Ship with confidence · 5</small></h3>
+      <div class="cards">
+        <article class="card"><div class="ill rows" aria-hidden="true"><div><span>web-shop@1.4.2</span><b>98.83%</b></div><div><span>web-shop@1.4.1</span><b>96.9%</b></div></div><h4>Release health</h4><p>Crash-free sessions and users per release, with hourly series.</p></article>
+        <article class="card"><div class="ill" aria-hidden="true"><span class="ch y">production</span><span class="ch">staging</span><span class="ch">preview (hidden)</span></div><h4>Environments</h4><p>Filter by environment and hide ones you don&#x27;t care about.</p></article>
+        <article class="card"><div class="ill code" aria-hidden="true"><span>sentry-cli deploys new \</span><span>  --release web-shop@1.4.2 -e production</span></div><h4>Releases and deploys</h4><p>sentry-cli release and deploy commands work against Telltale.</p></article>
+        <article class="card"><div class="ill code" aria-hidden="true"><span>sentry-cli sourcemaps upload ./dist</span><span>debug-id 9f3c…  ✓</span></div><h4>Source maps</h4><p>Upload with sentry-cli by debug ID or release files; applied before grouping.</p></article>
+        <article class="card"><div class="ill" aria-hidden="true"><span class="ch">first_release: 1.4.1</span><span class="ch y">new in 1.4.2</span></div><h4>New issues per release</h4><p>See which issues a release introduced.</p></article>
+      </div>
+    </div>
+    <div class="cat rv">
+      <h3>Agents<small>MCP with guardrails · 11</small></h3>
+      <div class="cards">
+        <article class="card"><div class="ill code" aria-hidden="true"><span>claude mcp add --transport http \</span><span>  telltale https://…/mcp</span></div><h4>Remote MCP server</h4><p>Streamable HTTP at /mcp. Tools mirror the management API.</p></article>
+        <article class="card"><div class="ill" aria-hidden="true"><span class="ch">read_only</span><span class="ch y">approval</span><span class="ch">full</span></div><h4>Trust levels</h4><p>Read only, propose changes for approval, or act directly. Never discard or delete.</p></article>
+        <article class="card"><div class="ill rows" aria-hidden="true"><div><span>issue.resolve</span><b>pending</b></div><div><span>issue.ignore</span><b>pending</b></div><div><span>issue.fix_link</span><b>approved</b></div></div><h4>Proposals</h4><p>Changes from approval agents wait for a person. Approving runs them as the agent, with you as approver.</p></article>
+        <article class="card"><div class="ill" aria-hidden="true"><span class="ch">triage-bot</span><span class="ch y">agent</span><span class="ch">via mcp</span><span class="ch">trust: approval</span></div><h4>Always shown as agent</h4><p>In the activity log, the issue timeline and the UI, an agent&#x27;s action is labelled as the agent.</p></article>
+        <article class="card"><div class="ill rows" aria-hidden="true"><div><span>holder</span><b>triage-bot</b></div><div><span>lease</span><b>30 min</b></div><div><span>max</span><b>24 h</b></div></div><h4>Claims</h4><p>An agent claims an issue for a while so two agents don&#x27;t work on the same thing.</p></article>
+        <article class="card"><div class="ill" aria-hidden="true"><span class="ch">analysis</span><span class="ch y">root_cause</span><span class="ch">fix_plan</span><span class="ch">progress</span><span class="ch">handoff</span></div><h4>Structured notes</h4><p>Notes with a kind and confidence, rated helpful or not by people.</p></article>
+        <article class="card"><div class="ill code" aria-hidden="true"><span>PR #318  open → merged</span><span>resolve_on_merge: next_release</span></div><h4>Linked fixes</h4><p>Link a pull request or commit; a CI hook marks it merged and can resolve the issue.</p></article>
+        <article class="card"><div class="ill code" aria-hidden="true"><span>POST https://agent.example.com/hook</span><span>issue_created · signed</span></div><h4>Agent triggers</h4><p>Signed webhooks that wake an agent on new or regressed issues, with a delivery log.</p></article>
+        <article class="card"><div class="ill rows" aria-hidden="true"><div><span>budget today</span><b>37 / 200</b></div><div><span>rate limit</span><b>120 / min</b></div></div><h4>Budgets and rate limits</h4><p>Each agent has a daily action budget and a per-minute limit.</p></article>
+        <article class="card"><div class="ill" aria-hidden="true"><span class="ch y">triage_new_issues</span><span class="ch">investigate_issue</span><span class="ch">weekly_summary</span></div><h4>MCP prompts</h4><p>Ready-made prompts for triage, investigation and a weekly summary.</p></article>
+        <article class="card"><div class="ill code" aria-hidden="true"><span>GET /llms.txt</span><span>GET /api/v1/agent/context</span></div><h4>llms.txt and agent context</h4><p>Plain-text docs of every operation, and a who-am-I call with scopes and budget.</p></article>
+      </div>
+    </div>
+    <div class="cat rv">
+      <h3>Access<small>People, tokens, audit · 9</small></h3>
+      <div class="cards">
+        <article class="card"><div class="ill" aria-hidden="true"><span class="ch y">admin</span><span class="ch">member</span></div><h4>Members and roles</h4><p>Create members with a temporary password; deactivate instead of delete.</p></article>
+        <article class="card"><div class="ill code" aria-hidden="true"><span>482 913</span><span>10 recovery codes, shown once</span></div><h4>Two-factor</h4><p>TOTP with one-time recovery codes. Required for everyone in some data modes.</p></article>
+        <article class="card"><div class="ill tog" aria-hidden="true"><span>Confirm your password</span><span class="sw"></span></div><h4>Re-authentication</h4><p>Sensitive actions ask for your password (and code) again.</p></article>
+        <article class="card"><div class="ill rows" aria-hidden="true"><div><span>this Mac · Safari</span><b>now</b></div><div><span>Linux · Firefox</span><b>2 d ago</b></div></div><h4>Sessions</h4><p>See and end your sessions; idle and absolute timeouts.</p></article>
+        <article class="card"><div class="ill rows" aria-hidden="true"><div><span>failed sign-ins</span><b>5</b></div><div><span>lockout</span><b>15 min</b></div></div><h4>Lockout</h4><p>Repeated failed sign-ins lock that username for a while.</p></article>
+        <article class="card"><div class="ill" aria-hidden="true"><span class="ch g">10.0.0.0/8</span><span class="ch g">192.0.2.7</span><span class="ch">2001:db8::/32</span></div><h4>IP allowlist</h4><p>Limit the UI and the management API to your networks. Ingest is never blocked.</p></article>
+        <article class="card"><div class="ill" aria-hidden="true"><span class="ch">issues:read</span><span class="ch y">issues:write</span><span class="ch">releases:write</span><span class="ch">sourcemaps:write</span></div><h4>Scoped API tokens</h4><p>Tokens carry only the scopes you give them; secrets are shown once.</p></article>
+        <article class="card"><div class="ill rows" aria-hidden="true"><div><span>issue.resolve</span><b>agent · mcp</b></div><div><span>token.create</span><b>user · ui</b></div><div><span>alert.fire</span><b>system</b></div></div><h4>Activity log</h4><p>Append-only record of every change: actor, channel, target. Export as CSV or JSON.</p></article>
+        <article class="card"><div class="ill" aria-hidden="true"><span class="ch">Acme Errors</span><span class="ch y">#ffd60a</span><span class="ch">logo.svg</span></div><h4>Branding</h4><p>Your app name, sign-in text, colours, logos and favicon, with contrast checks.</p></article>
+      </div>
+    </div>
+    <div class="cat rv">
+      <h3>Privacy<small>Before storage · 7</small></h3>
+      <div class="cards">
+        <article class="card"><div class="ill" aria-hidden="true"><span class="ch">none</span><span class="ch y">gdpr</span><span class="ch">hipaa</span><span class="ch">strict</span></div><h4>Data modes</h4><p>One line in telltale.yml sets scrubbing, IP handling, sessions and 2FA defaults.</p></article>
+        <article class="card"><div class="ill" aria-hidden="true"><span class="ch">passwords</span><span class="ch">auth_headers</span><span class="ch">cookies</span><span class="ch y">card_numbers</span><span class="ch">national_ids</span><span class="ch">emails</span></div><h4>Scrubbing rule sets</h4><p>Sensitive values are removed before the event is written.</p></article>
+        <article class="card"><div class="ill" aria-hidden="true"><span class="ch">keep</span><span class="ch y">anonymise</span><span class="ch">drop</span></div><h4>IP handling</h4><p>Keep, anonymise or drop client IP addresses.</p></article>
+        <article class="card"><div class="ill code" aria-hidden="true"><span>user.id = user-1042</span><span>→ erase · export NDJSON</span></div><h4>End-user erasure and export</h4><p>Erase or export one end user&#x27;s events across all projects.</p></article>
+        <article class="card"><div class="ill rows" aria-hidden="true"><div><span>event retention</span><b>90 days</b></div><div><span>override</span><b>per org</b></div></div><h4>Retention</h4><p>Old events are removed on a schedule you set.</p></article>
+        <article class="card"><div class="ill" aria-hidden="true"><span class="ch g">secrets_set: true</span><span class="ch">value: never returned</span></div><h4>Write-only secrets</h4><p>Channel secrets are encrypted at rest and never returned by the API.</p></article>
+        <article class="card"><div class="ill" aria-hidden="true"><span class="ch x">telemetry</span><span class="ch x">analytics</span><span class="ch x">update checks</span></div><h4>No telemetry</h4><p>No outbound calls except the ones you configure.</p></article>
+      </div>
+    </div>
+    <div class="cat rv">
+      <h3>Operate<small>Run it for years · 13</small></h3>
+      <div class="cards">
+        <article class="card"><div class="ill code" aria-hidden="true"><span>telltale-v0.1.0-linux-amd64</span><span>sha256sums.txt ✓</span></div><h4>One static binary</h4><p>Linux amd64 and arm64, macOS arm64 and amd64. The UI is inside.</p></article>
+        <article class="card"><div class="ill code" aria-hidden="true"><span>$ telltale init</span><span>Public address … [localhost]:</span></div><h4>Guided setup</h4><p>init asks a few questions and writes a commented telltale.yml.</p></article>
+        <article class="card"><div class="ill code" aria-hidden="true"><span>$ telltale migrate</span><span>now at schema version 0017</span></div><h4>Forward-only migrations</h4><p>serve never changes the schema and refuses to start while migrations are pending.</p></article>
+        <article class="card"><div class="ill" aria-hidden="true"><span class="ch g">config ok</span><span class="ch g">database ok</span><span class="ch g">backups ok</span><span class="ch">disk warn</span></div><h4>telltale doctor</h4><p>Checks config, files, database, disk, backups, certificate, clock and ports.</p></article>
+        <article class="card"><div class="ill code" aria-hidden="true"><span>replica: s3</span><span>encryption: key_file</span></div><h4>Continuous backups</h4><p>Litestream built in: S3, S3-compatible or a second disk, about once a second.</p></article>
+        <article class="card"><div class="ill code" aria-hidden="true"><span>$ telltale restore --to restored.db \</span><span>  --timestamp 2026-11-28T09:00:00Z</span></div><h4>Point-in-time restore</h4><p>Restore to any second inside the retention window, into a new file first.</p></article>
+        <article class="card"><div class="ill" aria-hidden="true"><span class="ch g">integrity ok</span><span class="ch g">rows match</span><span class="ch">every 24 h</span></div><h4>Verified backups</h4><p>backup verify restores and compares row counts; the server test-restores daily.</p></article>
+        <article class="card"><div class="ill" aria-hidden="true"><span class="ch y">auto</span><span class="ch">manual</span><span class="ch">off + proxy</span></div><h4>HTTPS your way</h4><p>Let&#x27;s Encrypt built in, your own certificate, or plain HTTP behind a proxy.</p></article>
+        <article class="card"><div class="ill code" aria-hidden="true"><span>GET /healthz  /readyz</span><span>GET /metrics</span></div><h4>Health and metrics</h4><p>Liveness, readiness and Prometheus metrics.</p></article>
+        <article class="card"><div class="ill bars" aria-hidden="true"><i style="height:20%"></i><i style="height:22%"></i><i style="height:25%"></i><i style="height:30%"></i><i style="height:28%"></i><i class="y" style="height:80%"></i><i style="height:26%"></i><i style="height:24%"></i></div><h4>Self-monitoring</h4><p>Watches disk, queue fill, backup lag, writer failures and notification backlog.</p></article>
+        <article class="card"><div class="ill code" aria-hidden="true"><span>restish telltale list-issues \</span><span>  --query &#x27;is:unresolved&#x27;</span></div><h4>OpenAPI 3.1 and Restish</h4><p>Every operation is documented; Restish turns them into CLI commands.</p></article>
+        <article class="card"><div class="ill code" aria-hidden="true"><span>systemctl enable --now telltale</span><span>ProtectSystem=strict</span></div><h4>systemd unit</h4><p>Runs unprivileged with a read-only file system apart from its data folder.</p></article>
+        <article class="card"><div class="ill code" aria-hidden="true"><span>telltale.yml</span><span>unknown key → startup error</span></div><h4>One config file</h4><p>No environment variables, no flags for settings; typos fail loudly.</p></article>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- THANKS -->
+<section id="thanks" class="section-soft" aria-labelledby="th">
+  <div class="wrap">
+    <div class="rv" style="max-width:760px;margin-bottom:40px">
+      <p class="kicker">Thanks</p>
+      <h2 id="th"><span>Built on the shoulders</span><span>of giants.</span></h2>
+      <p class="p">Telltale stands on excellent open-source work. These are the main projects it uses, with their licences.</p>
+    </div>
+    <div class="credits rv">
+      <div><h3>Server<small>Go</small></h3><table><caption class="sr">Server: projects and licences</caption><tbody>
+        <tr><td>Go</td><td>BSD-3-Clause</td></tr>
+        <tr><td>SQLite</td><td>Public domain</td></tr>
+        <tr><td>modernc.org/sqlite</td><td>BSD-3-Clause</td></tr>
+        <tr><td>Bun</td><td>BSD-2-Clause</td></tr>
+        <tr><td>Litestream</td><td>Apache-2.0</td></tr>
+        <tr><td>LTX</td><td>Apache-2.0</td></tr>
+        <tr><td>huma</td><td>MIT</td></tr>
+        <tr><td>klauspost/compress</td><td>BSD-3-Clause</td></tr>
+        <tr><td>brotli (Go)</td><td>MIT</td></tr>
+        <tr><td>robfig/cron</td><td>MIT</td></tr>
+        <tr><td>go-yaml</td><td>MIT, Apache-2.0</td></tr>
+        <tr><td>golang.org/x/crypto</td><td>BSD-3-Clause</td></tr>
+        <tr><td>AWS SDK for Go v2</td><td>Apache-2.0</td></tr>
+        <tr><td>Prometheus client_golang</td><td>Apache-2.0</td></tr>
+        <tr><td>go-re2</td><td>MIT</td></tr>
+        <tr><td>wazero</td><td>Apache-2.0</td></tr>
+        <tr><td>go-dateparser</td><td>BSD-3-Clause</td></tr>
+      </tbody></table></div>
+      <div><h3>Web UI<small>TypeScript</small></h3><table><caption class="sr">Web UI: projects and licences</caption><tbody>
+        <tr><td>React</td><td>MIT</td></tr>
+        <tr><td>Vite</td><td>MIT</td></tr>
+        <tr><td>TypeScript</td><td>Apache-2.0</td></tr>
+        <tr><td>Tailwind CSS</td><td>MIT</td></tr>
+        <tr><td>shadcn/ui</td><td>MIT</td></tr>
+        <tr><td>Base UI</td><td>MIT</td></tr>
+        <tr><td>TanStack Router</td><td>MIT</td></tr>
+        <tr><td>TanStack Query</td><td>MIT</td></tr>
+        <tr><td>Hey API openapi-ts</td><td>MIT</td></tr>
+        <tr><td>Recharts</td><td>MIT</td></tr>
+        <tr><td>Shiki</td><td>MIT</td></tr>
+        <tr><td>Lucide</td><td>ISC</td></tr>
+        <tr><td>cmdk</td><td>MIT</td></tr>
+        <tr><td>date-fns</td><td>MIT</td></tr>
+        <tr><td>Inter typeface</td><td>OFL-1.1</td></tr>
+        <tr><td>class-variance-authority</td><td>Apache-2.0</td></tr>
+      </tbody></table></div>
+      <div><h3>Works with<small>compatibility</small></h3><table><caption class="sr">Works with: projects and licences</caption><tbody>
+        <tr><td>Sentry Python SDK</td><td>MIT</td></tr>
+        <tr><td>Sentry JavaScript SDKs</td><td>MIT</td></tr>
+        <tr><td>sentry-cli</td><td>uploads</td></tr>
+        <tr><td>Restish</td><td>MIT</td></tr>
+        <tr><td>Model Context Protocol</td><td>open spec</td></tr>
+        <tr><td>OpenAPI 3.1</td><td>open spec</td></tr>
+        <tr><td>Let&#x27;s Encrypt (ACME)</td><td>service</td></tr>
+        <tr><td>S3-compatible stores</td><td>API</td></tr>
+      </tbody></table></div>
+    </div>
+  </div>
+</section>
+
+<section class="final" aria-labelledby="fin">
+  <div class="wrap rv">
+    <h2 id="fin"><span>Your errors.</span><span>Your server. <mark style="background-size:100% 100%">Your call.</mark></span></h2>
+    <p class="p">Download the binary, change one line, and see your first issue in minutes.</p>
+    <div class="ctas">
+      <a class="btn dark" href="https://github.com/ketanip/telltale/releases/latest">Download</a>
+      <a class="btn" href="https://github.com/ketanip/telltale">Star on GitHub</a>
+    </div>
+  </div>
+</section>
+
+</main>
+
+<footer>
+  <div class="wrap">
+    <div class="row">
+      <a class="brand" href="#top" aria-label="Telltale, back to top">
+        <svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="7" fill="#ffd60a"/><path d="M5 17h5l3-7 5 13 3-6h6" stroke="#14130f" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg>
+        Telltale
+      </a>
+      <span>Self-hosted, Sentry-compatible error tracking.</span>
+      <ul>
+        <li><a href="https://github.com/ketanip/telltale">GitHub</a></li>
+        <li><a href="https://github.com/ketanip/telltale/releases">Releases</a></li>
+        <li><a href="https://github.com/ketanip/telltale/blob/main/LICENSE">MIT licence</a></li>
+        <li><a href="https://github.com/ketanip/telltale/blob/main/SECURITY.md">Security</a></li>
+      </ul>
+    </div>
+    <p class="legal">Provided as is, with no warranty. Not certified for HIPAA, GDPR, SOC 2 or any other standard; you are solely responsible for your deployment and compliance.</p>
+    <p class="legal" style="color:var(--muted);margin-top:8px">Sentry is a trademark of its owner. Telltale is an independent project and is not affiliated with it. This page uses no cookies, analytics or external resources.</p>
+  </div>
+</footer>
+
+<script>
+(function(){
+  var d=document,root=d.documentElement;root.classList.add('js');
+  var reduce=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  // nav border
+  var nav=d.querySelector('.nav');
+  function onScroll(){nav.classList.toggle('scrolled',window.scrollY>8);tilt();}
+  // hero tilt flattens as you scroll
+  var hw=d.getElementById('heroWindow');
+  function tilt(){
+    if(reduce||!hw||window.innerWidth<980)return;
+    var p=Math.min(1,window.scrollY/500);
+    hw.style.transform='rotateY('+(-9+9*p)+'deg) rotateX('+(4-4*p)+'deg)';
+  }
+  window.addEventListener('scroll',onScroll,{passive:true});onScroll();
+
+  // tabs (ARIA tabs pattern)
+  var tl=d.querySelector('#sdkTabs [role=tablist]');
+  if(tl){
+    var tabs=[].slice.call(tl.querySelectorAll('[role=tab]'));
+    function sel(t){tabs.forEach(function(x){var on=x===t;x.setAttribute('aria-selected',on);x.tabIndex=on?0:-1;d.getElementById(x.getAttribute('aria-controls')).hidden=!on;});}
+    tabs.forEach(function(t,i){
+      t.addEventListener('click',function(){sel(t);});
+      t.addEventListener('keydown',function(e){
+        var j=e.key==='ArrowRight'?i+1:e.key==='ArrowLeft'?i-1:e.key==='Home'?0:e.key==='End'?tabs.length-1:null;
+        if(j===null)return;e.preventDefault();var n=tabs[(j+tabs.length)%tabs.length];sel(n);n.focus();
+      });
+    });
+  }
+
+  // count up
+  function count(el){
+    var to=parseFloat(el.dataset.count),dec=+(el.dataset.dec||0),t0=null,dur=1100;
+    function fmt(v){return dec?v.toFixed(dec):Math.round(v).toLocaleString('en-US');}
+    if(reduce){el.textContent=fmt(to);return;}
+    function step(ts){if(!t0)t0=ts;var k=Math.min(1,(ts-t0)/dur);k=1-Math.pow(1-k,3);el.textContent=fmt(to*k);if(k<1)requestAnimationFrame(step);}
+    requestAnimationFrame(step);
+  }
+
+  // chat sequence
+  function chat(el){
+    var m=[].slice.call(el.querySelectorAll('.msg'));
+    m.forEach(function(x,i){setTimeout(function(){x.classList.add('on');},reduce?0:i*420);});
+  }
+
+  // terminal
+  var term=d.getElementById('termOut'),termDone=false;
+  var script=[
+    ['cmd','./telltale init'],
+    ['out','Telltale setup: this writes /opt/telltale/telltale.yml.\nPress Enter to accept the [default].\n'],
+    ['ask','Public address of this Telltale (domain or URL people and SDKs will use) [localhost]: ','errors.example.com'],
+    ['ask','HTTPS mode (auto/manual/off) [auto]: ',''],
+    ['ask','E-mail for Let\'s Encrypt expiry notices (optional): ',''],
+    ['ask','Data folder for the database (a local disk, never NFS) [data]: ',''],
+    ['ask','Compliance mode (none/gdpr/hipaa/strict) [none]: ','gdpr'],
+    ['ask','Backup to (s3/file/none) [s3]: ',''],
+    ['out','…\nWrote /opt/telltale/telltale.yml (mode 0600).\n'],
+    ['cmd','./telltale migrate'],
+    ['out','data/telltale.db is now at schema version 0017\n'],
+    ['cmd','./telltale serve'],
+    ['warn','WARN First sign-in: username admin, one-time password ●●●●●●●●●●●●●●●● (shown only this once)\n'],
+    ['out','INFO telltale listening url=https://errors.example.com tls=auto\n'],
+    ['out','\n# meanwhile, your SDKs send events and Telltale groups them:\n'],
+    ['ev','POST /api/1/envelope/  200  CardDeclined          → WEB-SHOP-1  new issue\n'],
+    ['ev','POST /api/1/envelope/  200  CardDeclined          → WEB-SHOP-1  ×2\n'],
+    ['ev','POST /api/2/envelope/  200  TypeError             → CHECKOUT-API-8  new issue\n'],
+    ['ev','POST /api/1/envelope/  200  ZeroDivisionError     → WEB-SHOP-7  new issue\n'],
+    ['ev','POST /api/1/envelope/  200  CardDeclined          → WEB-SHOP-1  ×3\n']
+  ];
+  function esc(s){return s.replace(/&/g,'&amp;').replace(/</g,'&lt;');}
+  function runTerm(){
+    if(termDone||!term)return;termDone=true;
+    var html='',i=0;
+    function put(extra){term.innerHTML=html+(extra||'')+'<span class="cur"></span>';}
+    if(reduce){
+      script.forEach(function(s){html+=line(s,true);});put();return;
+    }
+    function line(s,full){
+      if(s[0]==='cmd')return '<span class="pr">$</span> <span class="us">'+esc(s[1])+'</span>\n';
+      if(s[0]==='ask')return '<span class="dim">'+esc(s[1])+'</span><span class="us">'+esc(s[2])+'</span>\n';
+      if(s[0]==='warn')return '<span class="wa">'+esc(s[1])+'</span>';
+      if(s[0]==='ev')return '<span class="ok">'+esc(s[1])+'</span>';
+      return '<span class="dim">'+esc(s[1])+'</span>';
+    }
+    function type(prefix,text,cls,done){
+      var k=0;(function t(){put(prefix+'<span class="'+cls+'">'+esc(text.slice(0,k))+'</span>');if(k++<text.length)setTimeout(t,38+Math.random()*40);else setTimeout(done,260);})();
+    }
+    function next(){
+      if(i>=script.length){put();return;}
+      var s=script[i++];
+      if(s[0]==='cmd'){type('<span class="pr">$</span> ',s[1],'us',function(){html+=line(s);next();});}
+      else if(s[0]==='ask'){var p='<span class="dim">'+esc(s[1])+'</span>';put(p);setTimeout(function(){type(p,s[2],'us',function(){html+=line(s);next();});},300);}
+      else{html+=line(s);put();setTimeout(next,s[0]==='ev'?380:240);}
+    }
+    next();
+  }
+
+  // reveal + triggers
+  var els=[].slice.call(d.querySelectorAll('.rv'));
+  if('IntersectionObserver' in window){
+    var io=new IntersectionObserver(function(es){es.forEach(function(e){
+      if(!e.isIntersecting)return;var t=e.target;t.classList.add('in');io.unobserve(t);
+      t.querySelectorAll('[data-count]').forEach(count);
+      var c=t.querySelector('.chat.anim');if(c)chat(c);
+      if(t.querySelector('#termOut'))runTerm();
+    });},{threshold:.15,rootMargin:'0px 0px -40px 0px'});
+    els.forEach(function(e){io.observe(e);});
+  }else{
+    els.forEach(function(e){e.classList.add('in');});d.querySelectorAll('.chat .msg').forEach(function(m){m.classList.add('on');});runTerm();
+  }
+})();
+</script>
+</body>
+</html>

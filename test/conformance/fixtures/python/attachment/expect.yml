@@ -1,0 +1,50 @@
+version: 1
+scenario: python/attachment
+description: captured KeyError plus a text attachment item in the same gzip envelope
+requests:
+  - file: request.json
+    response:
+      status: 200
+      body: id
+      headers:
+        Content-Type: $re:application/json.*
+        X-Sentry-Rate-Limits: $absent
+    items:
+      - {type: event, outcome: kept}
+      - {type: attachment, outcome: dropped}
+    events:
+      - event_id: $header_event_id
+        timestamp: $any
+        received: $any
+        level: error
+        platform: python
+        server_name: conformance-host
+        release: "py-app@1.0.0"
+        environment: production
+        message: $absent
+        handled: true
+        exception.type: KeyError
+        exception.value: "'missing-key'"
+        exception.module: $absent
+        exception.mechanism.type: generic
+        exception.mechanism.handled: true
+        exception.mechanism.synthetic: $absent
+        exceptions_count: 1
+        frames_count: 1
+        frame.filename: scenarios.py
+        frame.abs_path: /app/scenarios.py
+        frame.module: scenarios
+        frame.function: sc_attachment
+        frame.lineno: 165
+        frame.in_app: $absent
+        frame.context_line: $absent
+        user.id: $absent
+        user.ip_address: $absent
+        fingerprint: $absent
+        contexts.runtime.name: CPython
+        contexts.trace.trace_id: "$re:[0-9a-f]{32}"
+        contexts.trace.span_id: "$re:[0-9a-f]{16}"
+        breadcrumbs_count: 0
+        sdk.name: sentry.python
+        sdk.version: "3.0.1"
+        debug_ids: $absent

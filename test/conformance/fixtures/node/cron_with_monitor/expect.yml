@@ -1,0 +1,80 @@
+version: 1
+scenario: node/cron_with_monitor
+description: "withMonitor with interval config: one ok run, then one failing run"
+requests:
+  - file: request.json
+    response:
+      status: 200
+      body: empty
+      headers:
+        Content-Type: $re:application/json.*
+        X-Sentry-Rate-Limits: $absent
+    items:
+      - {type: check_in, outcome: kept}
+    check_ins:
+      - check_in_id: "$re:[0-9a-f]{32}"
+        monitor_slug: hourly-sync
+        status: in_progress
+        duration: $absent
+        release: "node-app@1.0.0"
+        environment: production
+        monitor_config.schedule.type: interval
+        monitor_config.schedule.value: 1
+        monitor_config.schedule.unit: hour
+        monitor_config.checkin_margin: $absent
+        monitor_config.max_runtime: $absent
+        monitor_config.timezone: $absent
+        monitor_config.failure_issue_threshold: $absent
+        monitor_config.recovery_threshold: $absent
+        trace_id: "$re:[0-9a-f]{32}"
+  - file: request-2.json
+    response:
+      status: 200
+      body: empty
+      headers:
+        X-Sentry-Rate-Limits: $absent
+    items:
+      - {type: check_in, outcome: kept}
+    check_ins:
+      - check_in_id: "$re:[0-9a-f]{32}"
+        monitor_slug: hourly-sync
+        status: ok
+        duration: $any
+        release: "node-app@1.0.0"
+        environment: production
+        monitor_config.schedule.type: $absent
+        trace_id: "$re:[0-9a-f]{32}"
+  - file: request-3.json
+    response:
+      status: 200
+      body: empty
+      headers:
+        X-Sentry-Rate-Limits: $absent
+    items:
+      - {type: check_in, outcome: kept}
+    check_ins:
+      - check_in_id: "$re:[0-9a-f]{32}"
+        monitor_slug: hourly-sync
+        status: in_progress
+        duration: $absent
+        release: "node-app@1.0.0"
+        environment: production
+        monitor_config.schedule.type: $absent
+        trace_id: "$re:[0-9a-f]{32}"
+  - file: request-4.json
+    response:
+      status: 200
+      body: empty
+      headers:
+        X-Sentry-Rate-Limits: $absent
+    items:
+      - {type: check_in, outcome: kept}
+    check_ins:
+      - check_in_id: "$re:[0-9a-f]{32}"
+        monitor_slug: hourly-sync
+        status: error
+        duration: $any
+        release: "node-app@1.0.0"
+        environment: production
+        monitor_config.schedule.type: $absent
+        trace_id: "$re:[0-9a-f]{32}"

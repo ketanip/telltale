@@ -1,0 +1,16 @@
+{
+  "name": "telltale-conformance-js",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Capture scenarios for the Telltale conformance suite (Node and browser SDKs)",
+  "dependencies": {
+    "@sentry/browser": "11.20.0",
+    "@sentry/node": "11.20.0"
+  },
+  "devDependencies": {
+    "@sentry/esbuild-plugin": "11.20.0",
+    "esbuild": "0.28.2",
+    "playwright-core": "1.65.1"
+  }
+}

@@ -1,0 +1,37 @@
+version: 1
+scenario: browser/log
+description: "automatic session, then a log container with ingest_settings (dropped)"
+requests:
+  - file: request.json
+    response:
+      status: 200
+      body: empty
+      headers:
+        Content-Type: $re:application/json.*
+        Access-Control-Allow-Origin: $re:http://127\.0\.0\.1:\d+
+        Vary: $re:.*Origin.*
+        Access-Control-Expose-Headers: $re:.*x-sentry-rate-limits.*
+        X-Sentry-Rate-Limits: $absent
+    items:
+      - {type: session, outcome: kept}
+    sessions:
+      - sid: "$re:[0-9a-f]{32}"
+        init: true
+        started: $any
+        timestamp: $any
+        status: ok
+        errors: 0
+        did: $absent
+        duration: $absent
+        release: "web-app@1.0.0"
+        environment: production
+        ip_address: $client_ip
+  - file: request-2.json
+    response:
+      status: 200
+      body: empty
+      headers:
+        Access-Control-Allow-Origin: $re:http://127\.0\.0\.1:\d+
+        X-Sentry-Rate-Limits: $absent
+    items:
+      - {type: log, outcome: dropped}

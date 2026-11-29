@@ -1,0 +1,39 @@
+version: 1
+scenario: node/cron_checkin_error
+description: "captureCheckIn in_progress, then error with duration 3"
+requests:
+  - file: request.json
+    response:
+      status: 200
+      body: empty
+      headers:
+        Content-Type: $re:application/json.*
+        X-Sentry-Rate-Limits: $absent
+    items:
+      - {type: check_in, outcome: kept}
+    check_ins:
+      - check_in_id: "$re:[0-9a-f]{32}"
+        monitor_slug: nightly-report
+        status: in_progress
+        duration: $absent
+        release: "node-app@1.0.0"
+        environment: production
+        monitor_config.schedule.type: $absent
+        trace_id: "$re:[0-9a-f]{32}"
+  - file: request-2.json
+    response:
+      status: 200
+      body: empty
+      headers:
+        X-Sentry-Rate-Limits: $absent
+    items:
+      - {type: check_in, outcome: kept}
+    check_ins:
+      - check_in_id: "$re:[0-9a-f]{32}"
+        monitor_slug: nightly-report
+        status: error
+        duration: 3
+        release: "node-app@1.0.0"
+        environment: production
+        monitor_config.schedule.type: $absent
+        trace_id: "$re:[0-9a-f]{32}"

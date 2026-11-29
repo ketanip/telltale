@@ -1,0 +1,46 @@
+version: 1
+scenario: node/cron_checkin
+description: "captureCheckIn in_progress with crontab monitor_config, then ok with duration 12.5 (no event_id header)"
+requests:
+  - file: request.json
+    response:
+      status: 200
+      body: empty
+      headers:
+        Content-Type: $re:application/json.*
+        X-Sentry-Rate-Limits: $absent
+    items:
+      - {type: check_in, outcome: kept}
+    check_ins:
+      - check_in_id: "$re:[0-9a-f]{32}"
+        monitor_slug: nightly-report
+        status: in_progress
+        duration: $absent
+        release: "node-app@1.0.0"
+        environment: production
+        monitor_config.schedule.type: crontab
+        monitor_config.schedule.value: "0 2 * * *"
+        monitor_config.schedule.unit: $absent
+        monitor_config.checkin_margin: 5
+        monitor_config.max_runtime: 30
+        monitor_config.timezone: "UTC"
+        monitor_config.failure_issue_threshold: 2
+        monitor_config.recovery_threshold: 1
+        trace_id: "$re:[0-9a-f]{32}"
+  - file: request-2.json
+    response:
+      status: 200
+      body: empty
+      headers:
+        X-Sentry-Rate-Limits: $absent
+    items:
+      - {type: check_in, outcome: kept}
+    check_ins:
+      - check_in_id: "$re:[0-9a-f]{32}"
+        monitor_slug: nightly-report
+        status: ok
+        duration: 12.5
+        release: "node-app@1.0.0"
+        environment: production
+        monitor_config.schedule.type: $absent
+        trace_id: "$re:[0-9a-f]{32}"

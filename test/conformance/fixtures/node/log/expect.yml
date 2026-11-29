@@ -1,0 +1,13 @@
+version: 1
+scenario: node/log
+description: "log container from a disabled key: every request is refused with 403"
+setup:
+  key: disabled
+requests:
+  - file: request.json
+    response:
+      status: 403
+      body: error
+      detail: key disabled
+      headers:
+        X-Sentry-Error: key disabled

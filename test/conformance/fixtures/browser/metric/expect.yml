@@ -1,0 +1,24 @@
+version: 1
+scenario: browser/metric
+description: automatic session and a trace_metric container from an origin the project does not allow (403)
+setup:
+  allowed_origins: ["https://app.example.com"]
+requests:
+  - file: request.json
+    response:
+      status: 403
+      body: error
+      detail: origin not allowed
+      headers:
+        X-Sentry-Error: origin not allowed
+        Access-Control-Allow-Origin: $absent
+        Access-Control-Expose-Headers: $re:.*x-sentry-rate-limits.*
+  - file: request-2.json
+    response:
+      status: 403
+      body: error
+      detail: origin not allowed
+      headers:
+        X-Sentry-Error: origin not allowed
+        Access-Control-Allow-Origin: $absent
+        Access-Control-Expose-Headers: $re:.*x-sentry-rate-limits.*

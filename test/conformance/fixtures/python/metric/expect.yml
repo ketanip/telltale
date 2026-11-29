@@ -1,0 +1,13 @@
+version: 1
+scenario: python/metric
+description: two metrics in one trace_metric container item (accepted and dropped)
+requests:
+  - file: request.json
+    response:
+      status: 200
+      body: empty
+      headers:
+        Content-Type: $re:application/json.*
+        X-Sentry-Rate-Limits: $absent
+    items:
+      - {type: trace_metric, outcome: dropped}

@@ -1,0 +1,61 @@
+version: 1
+scenario: python/sessions
+description: "message event, then the session ended normally (exited, dashed sid, header {})"
+requests:
+  - file: request.json
+    response:
+      status: 200
+      body: id
+      headers:
+        Content-Type: $re:application/json.*
+        X-Sentry-Rate-Limits: $absent
+    items:
+      - {type: event, outcome: kept}
+    events:
+      - event_id: $header_event_id
+        timestamp: $any
+        received: $any
+        level: info
+        platform: python
+        server_name: conformance-host
+        release: "py-app@1.0.0"
+        environment: production
+        message: session ok
+        handled: true
+        exception.type: $absent
+        frame.filename: scenarios.py
+        frame.abs_path: /app/scenarios.py
+        frame.module: scenarios
+        frame.function: sc_sessions
+        frame.lineno: 132
+        frame.in_app: $absent
+        frame.context_line: $absent
+        user.id: $absent
+        user.ip_address: $absent
+        fingerprint: $absent
+        contexts.runtime.name: CPython
+        contexts.trace.trace_id: "$re:[0-9a-f]{32}"
+        contexts.trace.span_id: "$re:[0-9a-f]{16}"
+        breadcrumbs_count: 0
+        sdk.name: sentry.python
+        sdk.version: "3.0.1"
+        debug_ids: $absent
+  - file: request-2.json
+    response:
+      status: 200
+      body: empty
+      headers:
+        X-Sentry-Rate-Limits: $absent
+    items:
+      - {type: session, outcome: kept}
+    sessions:
+      - sid: "$re:[0-9a-f]{32}"
+        init: true
+        started: $any
+        timestamp: $any
+        status: exited
+        did: $absent
+        duration: $absent
+        release: "py-app@1.0.0"
+        environment: production
+        ip_address: $absent

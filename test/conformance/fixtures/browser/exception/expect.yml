@@ -1,0 +1,101 @@
+version: 1
+scenario: browser/exception
+description: "captured Error in the browser with tags, user and breadcrumbs, plus the automatic session"
+setup:
+  allowed_origins: ["127.0.0.1"]
+requests:
+  - file: request.json
+    response:
+      status: 200
+      body: empty
+      headers:
+        Content-Type: $re:application/json.*
+        Access-Control-Allow-Origin: $re:http://127\.0\.0\.1:\d+
+        Vary: $re:.*Origin.*
+        Access-Control-Expose-Headers: $re:.*x-sentry-rate-limits.*
+        X-Sentry-Rate-Limits: $absent
+    items:
+      - {type: session, outcome: kept}
+    sessions:
+      - sid: "$re:[0-9a-f]{32}"
+        init: true
+        started: $any
+        timestamp: $any
+        status: ok
+        errors: 1
+        did: user-1001
+        duration: $absent
+        release: "web-app@1.0.0"
+        environment: production
+        ip_address: "203.0.113.7"
+  - file: request-2.json
+    response:
+      status: 200
+      body: id
+      headers:
+        Access-Control-Allow-Origin: $re:http://127\.0\.0\.1:\d+
+        X-Sentry-Rate-Limits: $absent
+    items:
+      - {type: event, outcome: kept}
+    events:
+      - event_id: $header_event_id
+        timestamp: $any
+        received: $any
+        level: error
+        platform: javascript
+        server_name: $absent
+        release: "web-app@1.0.0"
+        environment: production
+        message: $absent
+        handled: true
+        exception.type: Error
+        exception.value: card declined for amount 1999
+        exception.module: $absent
+        exception.mechanism.type: generic
+        exception.mechanism.handled: true
+        exception.mechanism.synthetic: $absent
+        exceptions_count: 1
+        frames_count: 4
+        frame.filename: $re:http://127\.0\.0\.1:\d+/app\.js
+        frame.abs_path: $absent
+        frame.module: $absent
+        frame.function: chargeCard
+        frame.lineno: 10783
+        frame.colno: 9
+        frame.in_app: true
+        frame.context_line: $absent
+        user.id: user-1001
+        user.email: "jane.doe@example.com"
+        user.ip_address: "203.0.113.7"
+        tags:
+          feature: checkout
+          region: eu-test
+        fingerprint: $absent
+        contexts.trace.trace_id: "$re:[0-9a-f]{32}"
+        contexts.trace.span_id: "$re:[0-9a-f]{16}"
+        request.url: $re:http://127\.0\.0\.1:\d+/index\.html\?scenario=exception&port=\d+
+        breadcrumbs_count: 2
+        sdk.name: sentry.javascript.browser
+        sdk.version: "11.20.0"
+        debug_ids: $absent
+  - file: request-3.json
+    response:
+      status: 200
+      body: empty
+      headers:
+        Access-Control-Allow-Origin: $re:http://127\.0\.0\.1:\d+
+        X-Sentry-Rate-Limits: $absent
+    items:
+      - {type: session, outcome: kept}
+    sessions:
+      - sid: "$re:[0-9a-f]{32}"
+        init: false
+        started: $any
+        timestamp: $any
+        status: ok
+        errors: 1
+        did: user-1001
+        duration: $absent
+        release: "web-app@1.0.0"
+        environment: production
+        ip_address: "203.0.113.7"

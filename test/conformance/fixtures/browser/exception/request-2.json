@@ -1,0 +1,52 @@
+{
+  "method": "POST",
+  "path": "/api/1/envelope/",
+  "raw_query": "sentry_version=7&sentry_key=2a3b4c5d6e7f8091a2b3c4d5e6f708fb&sentry_client=sentry.javascript.browser%2F11.20.0",
+  "headers": {
+    "Accept": [
+      "*/*"
+    ],
+    "Accept-Encoding": [
+      "gzip, deflate, br, zstd"
+    ],
+    "Connection": [
+      "keep-alive"
+    ],
+    "Content-Length": [
+      "2238"
+    ],
+    "Content-Type": [
+      "text/plain;charset=UTF-8"
+    ],
+    "Host": [
+      "127.0.0.1:61293"
+    ],
+    "Origin": [
+      "http://127.0.0.1:61388"
+    ],
+    "Referer": [
+      "http://127.0.0.1:61388/"
+    ],
+    "Sec-Ch-Ua": [
+      "\"HeadlessChrome\";v=\"159\", \"Not/A)Brand\";v=\"8\", \"Chromium\";v=\"159\""
+    ],
+    "Sec-Ch-Ua-Mobile": [
+      "?0"
+    ],
+    "Sec-Ch-Ua-Platform": [
+      "\"macOS\""
+    ],
+    "Sec-Fetch-Dest": [
+      "empty"
+    ],
+    "Sec-Fetch-Mode": [
+      "cors"
+    ],
+    "Sec-Fetch-Site": [
+      "same-site"
+    ],
+    "User-Agent": [
+      "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.8154.6 Safari/537.36"
+    ]
+  }
+}
