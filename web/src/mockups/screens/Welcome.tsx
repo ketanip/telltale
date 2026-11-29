@@ -77,7 +77,7 @@ export function WelcomeScreen() {
         <CardHeader>
           <CardTitle>4. Copy your DSN and SDK snippet</CardTitle>
           <CardDescription>
-            Apps keep their Sentry SDK. Only the DSN changes. The host comes
+            Apps keep their Sentry® SDK. Only the DSN changes. The host comes
             from <Badge variant="outline">telltale.yml</Badge>.
           </CardDescription>
         </CardHeader>

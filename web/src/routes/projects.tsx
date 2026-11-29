@@ -175,7 +175,7 @@ function NewProjectDialog({
           </DialogTitle>
           <DialogDescription>
             {created
-              ? "Point your Sentry SDK at this DSN. Nothing else changes."
+              ? "Point your Sentry® SDK at this DSN. Nothing else changes."
               : "A project collects the errors of one app."}
           </DialogDescription>
         </DialogHeader>
@@ -256,7 +256,7 @@ export function ProjectsPage() {
     <>
       <PageHeader
         title="Projects & DSN"
-        description="Point an existing Sentry SDK at Telltale by changing only the DSN."
+        description="Point an existing Sentry® SDK at Telltale by changing only the DSN."
       >
         {isAdmin ? (
           <Button size="sm" onClick={() => setOpen(true)}>

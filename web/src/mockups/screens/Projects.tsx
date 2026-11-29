@@ -78,7 +78,7 @@ export function ProjectsScreen() {
     <>
       <PageHeader
         title="Projects & DSN"
-        description="Point an existing Sentry SDK at Telltale by changing only the DSN."
+        description="Point an existing Sentry® SDK at Telltale by changing only the DSN."
       >
         <Button size="sm">
           <PlusIcon /> New project

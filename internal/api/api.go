@@ -151,7 +151,7 @@ func (a *API) humaConfig() huma.Config {
 	c.CreateHooks = nil // no $schema fields or Link headers: keeps the generated SDK types clean
 	c.DocsPath = ""
 	c.SchemasPath = ""
-	c.Info.Description = "Management API of Telltale, a self-hosted Sentry-compatible error tracker. " +
+	c.Info.Description = "Management API of Telltale, a self-hosted Sentry®-compatible error tracker. " +
 		"Authenticate with the session cookie (UI) or `Authorization: Bearer tt_api_…` / `tt_agent_…`. " +
 		"Errors are RFC 9457 problem JSON with a machine-readable `code`."
 	c.Servers = []*huma.Server{{URL: a.d.Config.BaseURL(), Description: "This Telltale server (telltale.yml url)"}}

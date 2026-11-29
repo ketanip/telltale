@@ -3,13 +3,13 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Telltale: self-hosted, Sentry-compatible error tracking</title>
-<meta name="description" content="Telltale is a self-hosted, Sentry-compatible error tracker. Keep your Sentry SDKs and change only the DSN. One Go binary with the UI inside, SQLite, continuous encrypted backups, remote MCP for AI agents, no telemetry. MIT licensed.">
+<title>Telltale: self-hosted, Sentry®-compatible error tracking</title>
+<meta name="description" content="Telltale is a self-hosted, Sentry®-compatible error tracker. Keep your Sentry® SDKs and change only the DSN. One Go binary with the UI inside, SQLite, continuous encrypted backups, remote MCP for AI agents, no telemetry. MIT licensed.">
 <meta name="color-scheme" content="light dark">
 <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#0c0c0b" media="(prefers-color-scheme: dark)">
-<meta property="og:title" content="Telltale: self-hosted, Sentry-compatible error tracking">
-<meta property="og:description" content="Keep your Sentry SDKs. Change one line. One Go binary, SQLite, encrypted backups, MCP for agents, no telemetry.">
+<meta property="og:title" content="Telltale: self-hosted, Sentry®-compatible error tracking">
+<meta property="og:description" content="Keep your Sentry® SDKs. Change one line. One Go binary, SQLite, encrypted backups, MCP for agents, no telemetry.">
 <meta property="og:image" content="assets/shots/issues-light.webp">
 <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
 <style>
@@ -321,7 +321,7 @@ footer .legal{margin:22px 0 0;max-width:900px;color:var(--ink-2)}
     <div>
       <p class="eyebrow"><b aria-hidden="true"></b> v1 · self-hosted · MIT licensed</p>
       <h1 id="hero-title"><span>Catch every error.</span><span><mark>Keep</mark> your SDKs.</span><span>Own your data.</span></h1>
-      <p class="lede">Telltale is a self-hosted, Sentry-compatible error tracker. Your apps keep their Sentry SDKs and change one line: the DSN. One Go binary with the UI inside, SQLite on your own disk, encrypted backups streaming out with Litestream.</p>
+      <p class="lede">Telltale is a self-hosted, Sentry®-compatible error tracker. Your apps keep their Sentry® SDKs and change one line: the DSN. One Go binary with the UI inside, SQLite on your own disk, encrypted backups streaming out with Litestream.</p>
       <div class="ctas">
         <a class="btn dark" href="https://github.com/ketanip/telltale/releases/latest">
           <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v12m0 0l-5-5m5 5l5-5M5 20h14"/></svg>
@@ -350,9 +350,9 @@ footer .legal{margin:22px 0 0;max-width:900px;color:var(--ink-2)}
   </div>
 </section>
 
-<div class="strip" aria-label="Sentry SDKs">
+<div class="strip" aria-label="Sentry® SDKs">
   <div class="wrap">
-    <span>Speaks the Sentry envelope protocol your SDK already uses:</span>
+    <span>Speaks the Sentry® envelope protocol your SDK already uses:</span>
     <span class="sdk t"><i></i>Python</span><span class="sdk t"><i></i>Node</span><span class="sdk t"><i></i>Browser JS</span><span class="sdk"><i></i>Go</span><span class="sdk"><i></i>Ruby</span><span class="sdk"><i></i>PHP</span><span class="sdk"><i></i>Java</span><span class="sdk"><i></i>.NET</span>
   </div>
 </div>
@@ -396,7 +396,7 @@ end</code></pre></div>
           <div role="tabpanel" id="p-php" aria-labelledby="t-php" hidden><pre><code>\Sentry\init([
 <span class="del">    'dsn' =&gt; <span class="s">'https://&lt;key&gt;@o0.ingest.sentry.io/6'</span>,</span><span class="add">    'dsn' =&gt; <span class="s">'https://&lt;key&gt;@errors.example.com/6'</span>,</span>    'release' =&gt; <span class="s">'portal@2.0.4'</span>,
 ]);</code></pre></div>
-          <p class="note">Telltale accepts <code>POST /api/&lt;project&gt;/envelope/</code>, which current Sentry SDKs use. Tested end to end with the real Python, Node and browser SDKs.</p>
+          <p class="note">Telltale accepts <code>POST /api/&lt;project&gt;/envelope/</code>, which current Sentry® SDKs use. Tested end to end with the real Python, Node and browser SDKs.</p>
         </div>
         <ul class="checks">
           <li>Grouping into issues, with regressions</li>
@@ -539,7 +539,7 @@ end</code></pre></div>
       <div><div class="n" data-count="8570">8,570</div><div class="l">events stored per second</div><div class="d">at 10,000 envelopes/s offered; every error event accepted</div></div>
       <div><div class="n"><span data-count="0.89" data-dec="2">0.89</span><small>ms</small></div><div class="l">ingest p99 at 8,000 envelopes/s</div><div class="d">about 7,000 error events/s plus check-ins and sessions; queue never above 2</div></div>
       <div><div class="n"><span data-count="0.92" data-dec="2">0.92</span><small>ms</small></div><div class="l">issue list p99 while ingesting</div><div class="d">at 2,000 envelopes/s; full-text search p99 12.8 ms</div></div>
-      <div><div class="n" data-count="44">44</div><div class="l">live SDK conformance fixtures</div><div class="d">real Python, Node and browser Sentry SDKs against a built server</div></div>
+      <div><div class="n" data-count="44">44</div><div class="l">live SDK conformance fixtures</div><div class="d">real Python, Node and browser Sentry® SDKs against a built server</div></div>
       <div><div class="n" data-count="150">150</div><div class="l">API operations</div><div class="d">OpenAPI 3.1; the UI, Restish and MCP all go through them</div></div>
       <div><div class="n" data-count="5000">5,000</div><div class="l">events/s planning figure</div><div class="d">about 430 million a day per server, with headroom for UI, retention and backups</div></div>
     </div>
@@ -567,10 +567,10 @@ end</code></pre></div>
         <figure class="arch" style="margin:0">
           <svg viewBox="0 0 640 330" role="img" aria-labelledby="archT archD">
             <title id="archT">How Telltale is put together</title>
-            <desc id="archD">Sentry SDKs send envelopes to the ingest module inside one binary. The processor symbolicates and groups events, a bounded queue feeds a single batch writer, which writes to SQLite. Litestream replicates the database to S3 or a file replica. The web UI, Restish and MCP all use the management API in the same binary. Alerts go out to e-mail, Slack, Telegram and webhooks.</desc>
+            <desc id="archD">Sentry® SDKs send envelopes to the ingest module inside one binary. The processor symbolicates and groups events, a bounded queue feeds a single batch writer, which writes to SQLite. Litestream replicates the database to S3 or a file replica. The web UI, Restish and MCP all use the management API in the same binary. Alerts go out to e-mail, Slack, Telegram and webhooks.</desc>
             <defs><marker id="arr" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto"><path class="ah" d="M0 0L8 4L0 8z"/></marker></defs>
             <rect class="box" x="8" y="40" width="112" height="120" rx="10"/>
-            <text x="64" y="66" text-anchor="middle" font-size="13" font-weight="700">Sentry SDKs</text>
+            <text x="64" y="66" text-anchor="middle" font-size="13" font-weight="700">Sentry® SDKs</text>
             <text class="m" x="64" y="90" text-anchor="middle">python</text><text class="m" x="64" y="106" text-anchor="middle">node · browser</text><text class="m" x="64" y="122" text-anchor="middle">go · ruby · php</text><text class="m" x="64" y="140" text-anchor="middle">sentry-cli</text>
             <rect class="box" x="8" y="196" width="112" height="100" rx="10"/>
             <text x="64" y="222" text-anchor="middle" font-size="13" font-weight="700">You &amp; agents</text>
@@ -705,9 +705,9 @@ activity_log       86           86
       <p class="p">All 84 cards below are in the binary today. Not in v1: performance tracing, logs, session replay and profiling. Telltale accepts that data and drops it, so SDKs never break.</p>
     </div>
     <div class="cat rv">
-      <h3>Ingest<small>Sentry envelopes in · 8</small></h3>
+      <h3>Ingest<small>Sentry® envelopes in · 8</small></h3>
       <div class="cards">
-        <article class="card"><div class="ill code" aria-hidden="true"><span>POST /api/{project}/envelope/</span><span>200 OK  · unknown items: dropped</span></div><h4>Envelope endpoint</h4><p>The endpoint current Sentry SDKs use. Unsupported item types are accepted and dropped, never rejected.</p></article>
+        <article class="card"><div class="ill code" aria-hidden="true"><span>POST /api/{project}/envelope/</span><span>200 OK  · unknown items: dropped</span></div><h4>Envelope endpoint</h4><p>The endpoint current Sentry® SDKs use. Unsupported item types are accepted and dropped, never rejected.</p></article>
         <article class="card"><div class="ill" aria-hidden="true"><span class="ch y">gzip</span><span class="ch">deflate</span><span class="ch">br</span><span class="ch">zstd</span></div><h4>Compressed payloads</h4><p>gzip, deflate, Brotli and zstd request bodies are decoded on the way in.</p></article>
         <article class="card"><div class="ill" aria-hidden="true"><span class="ch y">browser extensions</span><span class="ch y">web crawlers</span><span class="ch">localhost</span><span class="ch">legacy browsers</span><span class="ch">message glob</span><span class="ch">release glob</span></div><h4>Inbound filters</h4><p>Drop noise per project before it is stored: extensions, crawlers, localhost, old browsers, message and release patterns.</p></article>
         <article class="card"><div class="ill rows" aria-hidden="true"><div><span>daily cap</span><b>per project</b></div><div><span>back-pressure</span><b>429 + Retry-After</b></div><div><span>sessions</span><b>1,000 / min</b></div></div><h4>Rate limits and daily caps</h4><p>Per-project daily caps and back-pressure that SDKs honour, instead of unbounded memory.</p></article>
@@ -883,8 +883,8 @@ activity_log       86           86
         <tr><td>class-variance-authority</td><td>Apache-2.0</td></tr>
       </tbody></table></div>
       <div><h3>Works with<small>compatibility</small></h3><table><caption class="sr">Works with: projects and licences</caption><tbody>
-        <tr><td>Sentry Python SDK</td><td>MIT</td></tr>
-        <tr><td>Sentry JavaScript SDKs</td><td>MIT</td></tr>
+        <tr><td>Sentry® Python SDK</td><td>MIT</td></tr>
+        <tr><td>Sentry® JavaScript SDKs</td><td>MIT</td></tr>
         <tr><td>sentry-cli</td><td>uploads</td></tr>
         <tr><td>Restish</td><td>MIT</td></tr>
         <tr><td>Model Context Protocol</td><td>open spec</td></tr>
@@ -916,7 +916,7 @@ activity_log       86           86
         <svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="7" fill="#ffd60a"/><path d="M5 17h5l3-7 5 13 3-6h6" stroke="#14130f" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg>
         Telltale
       </a>
-      <span>Self-hosted, Sentry-compatible error tracking.</span>
+      <span>Self-hosted, Sentry®-compatible error tracking.</span>
       <ul>
         <li><a href="https://github.com/ketanip/telltale">GitHub</a></li>
         <li><a href="https://github.com/ketanip/telltale/releases">Releases</a></li>
@@ -925,7 +925,7 @@ activity_log       86           86
       </ul>
     </div>
     <p class="legal">Provided as is, with no warranty. Not certified for HIPAA, GDPR, SOC 2 or any other standard; you are solely responsible for your deployment and compliance.</p>
-    <p class="legal" style="color:var(--muted);margin-top:8px">Sentry is a trademark of its owner. Telltale is an independent project and is not affiliated with it. This page uses no cookies, analytics or external resources.</p>
+    <p class="legal" style="color:var(--muted);margin-top:8px">Sentry® is a registered trademark of Functional Software, Inc. Telltale is an independent project and is not affiliated with it. This page uses no cookies, analytics or external resources.</p>
   </div>
 </footer>
 

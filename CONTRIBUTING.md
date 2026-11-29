@@ -1,6 +1,6 @@
 # Contributing to Telltale
 
-Thanks for helping. Telltale is a self-hosted, Sentry-compatible error tracker: one Go binary with an embedded React
+Thanks for helping. Telltale is a self-hosted, Sentry®-compatible error tracker: one Go binary with an embedded React
 UI, SQLite and Litestream backups.
 
 ## Development setup
@@ -48,14 +48,14 @@ Commit the generated output. Never edit `web/src/api` by hand.
 | `internal/server` | HTTP server and route mounting |
 | `internal/api` | Management API (huma v2, OpenAPI 3.1 at `/openapi.json`) |
 | `web/` | Vite, React 19, Tailwind v4 and shadcn components |
-| `test/conformance` | Sentry SDK conformance fixtures and runner |
+| `test/conformance` | Sentry® SDK conformance fixtures and runner |
 | `deploy/` | The systemd unit |
 
 Each module package holds its model, service, ports, HTTP handlers, MCP tools and events. Read its `doc.go` first.
 
 ## Rules that matter
 
-1. **Never break a Sentry SDK.** Ingest is `POST /api/{project_id}/envelope/` only. Unknown or unsupported item types
+1. **Never break a Sentry® SDK.** Ingest is `POST /api/{project_id}/envelope/` only. Unknown or unsupported item types
    are accepted and dropped, never rejected. Any ingest change must pass the conformance suite.
 2. **Respect module boundaries.** Modules in `internal/modules/*` never import each other's internals. They talk
    through a small service interface or through domain events on `internal/platform/eventbus`.

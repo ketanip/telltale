@@ -31,7 +31,7 @@ func (a *API) buildLLMs() string {
 	base := a.d.Config.BaseURL()
 	var b strings.Builder
 	b.WriteString("# Telltale\n\n")
-	b.WriteString("> Telltale is a self-hosted, Sentry-compatible error tracker: apps send errors with their Sentry SDKs, " +
+	b.WriteString("> Telltale is a self-hosted, Sentry®-compatible error tracker: apps send errors with their Sentry® SDKs, " +
 		"and people, the CLI and AI agents read and act on the resulting issues through one management API.\n\n")
 	fmt.Fprintf(&b, "Server: %s\n\n", base)
 

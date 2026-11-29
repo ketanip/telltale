@@ -308,7 +308,7 @@ func resourceText(uri, mime, text string) map[string]any {
 
 func (a *API) mcpInstructions(c *caller) string {
 	var b strings.Builder
-	b.WriteString("Telltale is a self-hosted, Sentry-compatible error tracker. Tools mirror its management API " +
+	b.WriteString("Telltale is a self-hosted, Sentry®-compatible error tracker. Tools mirror its management API " +
 		"(" + a.d.Config.BaseURL() + "/openapi.json). Start with list_issues (query language: is:unresolved level:error " +
 		"release:1.4.2 \"text\") and get_issue / get_latest_event to investigate.")
 	if c.tok.IsAgent() {

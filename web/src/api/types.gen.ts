@@ -1526,7 +1526,7 @@ export type Release = {
     deploy_count: number;
     first_seen?: string;
     /**
-     * get-release only: release health of this project over the last health_days days.
+     * Release health of this project over the last 7 days (get-release: health_days). In the org-wide list: of the first project in project_ids.
      */
     health?: ReleaseHealth;
     id: number;

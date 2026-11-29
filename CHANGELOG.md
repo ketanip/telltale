@@ -4,7 +4,7 @@
 
 First public release.
 
-- Sentry-compatible ingest (`POST /api/{project_id}/envelope/`): errors, sessions, check-ins; unknown item types are accepted and dropped.
+- Sentry®-compatible ingest (`POST /api/{project_id}/envelope/`): errors, sessions, check-ins; unknown item types are accepted and dropped.
 - Issues: grouping, regressions, search, assign, snooze, discard, merge, comments, ownership rules, retention.
 - Alerts and notifications: email, Slack, webhook (HMAC-signed), Telegram; weekly digest.
 - Monitors: cron check-ins, heartbeats, uptime, badges.

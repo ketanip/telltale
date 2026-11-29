@@ -4675,7 +4675,7 @@
           },
           "health": {
             "$ref": "#/components/schemas/ReleaseHealth",
-            "description": "get-release only: release health of this project over the last health_days days."
+            "description": "Release health of this project over the last 7 days (get-release: health_days). In the org-wide list: of the first project in project_ids."
           },
           "id": {
             "format": "int64",
@@ -5132,7 +5132,7 @@
             "items": {
               "type": "string"
             },
-            "maxItems": 100,
+            "maxItems": 20,
             "minItems": 1,
             "type": [
               "array",
@@ -5911,7 +5911,7 @@
     }
   },
   "info": {
-    "description": "Management API of Telltale, a self-hosted Sentry-compatible error tracker. Authenticate with the session cookie (UI) or `Authorization: Bearer tt_api_…` / `tt_agent_…`. Errors are RFC 9457 problem JSON with a machine-readable `code`.",
+    "description": "Management API of Telltale, a self-hosted Sentry®-compatible error tracker. Authenticate with the session cookie (UI) or `Authorization: Bearer tt_api_…` / `tt_agent_…`. Errors are RFC 9457 problem JSON with a machine-readable `code`.",
     "title": "Telltale",
     "version": "dev"
   },

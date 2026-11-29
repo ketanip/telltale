@@ -1,6 +1,6 @@
 # Telltale
 
-**A fast, self-hosted, Sentry-compatible error tracker.** Keep your Sentry SDKs. Change only the DSN.
+**A fast, self-hosted, Sentry®-compatible error tracker.** Keep your Sentry® SDKs. Change only the DSN.
 
 Telltale is one Go binary with the web UI built in. It stores data in SQLite and streams continuous backups to S3 with
 Litestream. You manage it through the web UI, an OpenAPI-documented API, a command line ([Restish](https://rest.sh)) and
@@ -15,13 +15,13 @@ a remote MCP server for AI agents.
 
 ## Why
 
-- **Drop-in.** Current Sentry SDKs work unchanged. Only the DSN changes: `https://<key>@your-host/<project_id>`.
+- **Drop-in.** Current Sentry® SDKs work unchanged. Only the DSN changes: `https://<key>@your-host/<project_id>`.
 - **One file to run.** A static binary with the UI inside. No Docker, Postgres, Redis, Kafka or ClickHouse.
 - **Cheap to operate.** SQLite on local disk, replicated to S3 (or a second disk) with point-in-time restore.
 - **Manage it your way.** UI, API, CLI and MCP all use the same API and the same permission checks.
 - **No telemetry.** The binary makes no outbound calls except the ones you configure.
 
-Scope: one organisation, many projects. This is a focused v1, not a full Sentry clone.
+Scope: one organisation, many projects. This is a focused v1, not a full Sentry® clone.
 
 ## Features
 
@@ -114,7 +114,7 @@ All data in the screenshots is made up.
    (or the journal under systemd). Open the `url` you chose, sign in as `admin` and set a new password. Lost it? Stop
    the server and run `./telltale admin reset-password`.
 5. **Create a project** in the UI. Its **DSN** is on the project's keys page.
-6. **Point your Sentry SDK at the DSN.** Nothing else changes:
+6. **Point your Sentry® SDK at the DSN.** Nothing else changes:
 
    ```python
    import sentry_sdk
@@ -123,7 +123,7 @@ All data in the screenshots is made up.
 
 7. **Send a test error** and watch the issue appear.
 
-Telltale accepts `POST /api/<project_id>/envelope/`, which every current Sentry SDK uses. Very old SDKs that use the
+Telltale accepts `POST /api/<project_id>/envelope/`, which every current Sentry® SDK uses. Very old SDKs that use the
 legacy `/store/` endpoint are not supported. Set a `release` in your SDK: release health and "resolve in next release"
 depend on it.
 
@@ -397,6 +397,12 @@ Telltale is provided "as is", without warranty of any kind, express or implied. 
 GDPR, SOC 2 or any other law or standard, and using it does not make you compliant with any of them. **You, the
 operator, are solely and fully responsible** for your deployment, your data, its security, its backups and your
 compliance. The authors accept no liability for any loss, breach, fine or damage that comes from using it.
+
+## Trademarks
+
+Sentry® is a registered trademark of Functional Software, Inc. Telltale is an independent project and is not
+affiliated with, endorsed by or sponsored by Functional Software, Inc. "Sentry-compatible" only means that Telltale accepts
+data from Sentry® SDKs.
 
 ## License
 
