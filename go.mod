@@ -8,7 +8,7 @@ require (
 	github.com/danielgtaylor/huma/v2 v2.41.0
 	github.com/klauspost/compress v1.20.5
 	github.com/robfig/cron/v3 v3.0.1
-	github.com/superfly/ltx v0.5.2
+	github.com/superfly/ltx v0.5.3
 	github.com/uptrace/bun v1.3.0
 	github.com/uptrace/bun/dialect/sqlitedialect v1.3.0
 	go.yaml.in/yaml/v3 v3.0.6
