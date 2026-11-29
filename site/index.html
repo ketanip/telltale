@@ -622,7 +622,7 @@ activity_log       86           86
       <div class="copy rv">
         <p class="kicker">Private by design</p>
         <h2 id="pv"><span>It never phones home.</span><span>Not once.</span></h2>
-        <p class="p">The binary makes no outbound calls except the ones you configure, and a test checks that. Pick a data mode in <code>telltale.yml</code> and personal data is scrubbed before it is stored, not after.</p>
+        <p class="p">The binary makes no outbound calls except the ones you configure, and a test checks that. Pick a data mode in <code>telltale.yml</code> to switch on pattern-based scrubbing before data is stored.</p>
         <ul class="checks">
           <li>Scrubs passwords, auth headers, cookies, card numbers</li>
           <li>IP addresses kept, anonymised or dropped</li>
@@ -654,7 +654,7 @@ activity_log       86           86
             <span class="tag">compliance.mode:</span><span class="tag">none</span><span class="tag y">gdpr</span><span class="tag">hipaa</span><span class="tag">strict</span>
           </div>
         </div>
-        <p class="fine" style="margin-top:14px">A data mode is a starting point of defaults that you can override, looser or stricter. It does not make a deployment lawful or fit for any purpose.</p>
+        <div role="note" style="margin-top:18px;padding:16px 18px;border:2px solid #d92d20;border-radius:10px;background:rgba(217,45,32,.08);color:inherit"><p style="margin:0 0 6px;font-weight:700;color:#d92d20;letter-spacing:.02em">⚠ WARNING: NOT A COMPLIANCE FEATURE</p><p style="margin:0;font-size:14px;line-height:1.55">Data modes are only presets of default settings. They do <b>not</b> make you compliant with GDPR, HIPAA, SOC 2 or any other law or standard. Scrubbing is pattern-based and <b>will miss</b> personal data it does not recognise. Telltale is not certified, comes with <b>no warranty</b>, and its authors accept <b>no liability</b>. <b>You alone are responsible</b> for your data, your deployment and your compliance. Get your own legal advice.</p></div>
       </div>
     </div>
   </div>

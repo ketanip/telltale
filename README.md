@@ -6,6 +6,13 @@ Telltale is one Go binary with the web UI built in. It stores data in SQLite and
 Litestream. You manage it through the web UI, an OpenAPI-documented API, a command line ([Restish](https://rest.sh)) and
 a remote MCP server for AI agents.
 
+<p align="center">
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="site/assets/shots/issues-dark.webp">
+  <img alt="Telltale issues list: grouped errors across projects with event counts and status" src="site/assets/shots/issues-light.webp">
+</picture>
+</p>
+
 ## Why
 
 - **Drop-in.** Current Sentry SDKs work unchanged. Only the DSN changes: `https://<key>@your-host/<project_id>`.
@@ -34,6 +41,49 @@ Scope: one organisation, many projects. This is a focused v1, not a full Sentry 
 
 Not in v1: performance tracing, logs, session replay and profiling. Telltale accepts that data and drops it, so SDKs
 never break.
+
+## Screenshots
+
+<table>
+<tr>
+<td width="50%"><b>Issue detail</b> with stack trace, agent claim and one-click actions<br><br>
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="site/assets/shots/issue-detail-dark.webp">
+  <img alt="Issue detail with a Python stack trace" src="site/assets/shots/issue-detail-light.webp">
+</picture></td>
+<td width="50%"><b>Monitors</b>: cron check-ins, heartbeat URLs and uptime checks<br><br>
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="site/assets/shots/monitors-dark.webp">
+  <img alt="Monitors list with cron, heartbeat and uptime monitors" src="site/assets/shots/monitors-light.webp">
+</picture></td>
+</tr>
+<tr>
+<td><b>Agents</b>: changes proposed over MCP wait for a person to approve<br><br>
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="site/assets/shots/agents-dark.webp">
+  <img alt="Pending agent proposals with Approve and Reject buttons" src="site/assets/shots/agents-light.webp">
+</picture></td>
+<td><b>Activity log</b>: every change with its actor, person, agent or system<br><br>
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="site/assets/shots/activity-dark.webp">
+  <img alt="Activity log showing user, agent and system actions" src="site/assets/shots/activity-light.webp">
+</picture></td>
+</tr>
+<tr>
+<td><b>Alert rules</b> for new issues, regressions, spikes and monitor failures<br><br>
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="site/assets/shots/alerts-dark.webp">
+  <img alt="Alert rules list" src="site/assets/shots/alerts-light.webp">
+</picture></td>
+<td><b>Release health</b>: crash-free sessions and users per release<br><br>
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="site/assets/shots/release-dark.webp">
+  <img alt="Release detail with crash-free sessions chart" src="site/assets/shots/release-light.webp">
+</picture></td>
+</tr>
+</table>
+
+All data in the screenshots is made up.
 
 ## Quick start
 
@@ -275,6 +325,15 @@ claude mcp add --transport http telltale https://telltale.example.com/mcp \
 `<url>/llms.txt` describes the server and every operation in plain text for LLMs.
 
 ## Data modes
+
+> [!CAUTION]
+> **Data modes are NOT a compliance feature and do NOT make you compliant with GDPR, HIPAA, SOC 2 or any other law
+> or standard.** They are only presets of default settings. Scrubbing is pattern-based and **will miss personal data**
+> it does not recognise (names, free text, custom fields, data in exception messages). Telltale is not certified, comes
+> with **no warranty**, and its authors accept **no liability** for any data stored, leaked, breached or lost.
+> **You alone are responsible** for what your applications send, what Telltale stores, how it is secured and backed
+> up, how long it is kept, and whether your deployment meets the law. Test with real-looking payloads, keep personal
+> data out of errors at the source, and get your own legal advice before handling personal or health data.
 
 A data mode is a preset of defaults, set with one line in `telltale.yml`:
 
