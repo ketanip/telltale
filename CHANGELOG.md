@@ -12,4 +12,8 @@ First public release.
 - Management API (OpenAPI 3.1), Restish CLI, remote MCP for AI agents with trust levels and approvals.
 - Accounts with roles, two-factor sign-in, API and agent tokens, activity log.
 - Continuous backups with Litestream, encrypted, with verify and restore.
-- Data modes (none, gdpr, hipaa, strict) with scrubbing before storage.
+- Data modes (none, gdpr, hipaa, strict) with pattern-based scrubbing before storage. **Warning:** data modes are presets
+  of default settings, not a compliance feature; scrubbing will miss data it does not recognise.
+
+> [!CAUTION]
+> **Provided as is, with no warranty. Not certified for HIPAA, GDPR, SOC 2 or any other standard; you are solely responsible for your deployment and compliance.**

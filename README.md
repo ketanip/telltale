@@ -84,7 +84,7 @@ Scope: one organisation, many projects. This is a focused v1, not a full SentryÂ
 | Notifications | E-mail, Slack, signed webhooks, Telegram, weekly digest |
 | Agents | MCP server, agent tokens with trust levels, approvals, `llms.txt` |
 | Access | Username and password, optional TOTP two-factor, roles, API and agent tokens, IP allowlist, an activity log of every change |
-| Privacy | Scrubbing of personal data before storage, IP anonymising, data modes `none`, `gdpr`, `hipaa`, `strict`, retention |
+| Privacy | Scrubbing of personal data before storage, IP anonymising, data modes `none`, `gdpr`, `hipaa`, `strict`, retention. **Not a compliance feature:** see the [warning](#data-modes) |
 | Operations | Continuous S3 backups with verify and restore, health and Prometheus metrics, `telltale doctor`, automatic HTTPS |
 
 Not in v1: performance tracing, logs, session replay and profiling. Telltale accepts that data and drops it, so SDKs
