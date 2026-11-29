@@ -286,6 +286,21 @@ footer .legal{margin:22px 0 0;max-width:900px;color:var(--ink-2)}
   .hero-shot .window{transition:none}
   .btn,.card,.more{transition:none}
 }
+
+/* hero AI line: shimmering gradient text with a pulsing spark */
+.ai-tag{display:inline-flex;align-items:center;gap:10px;margin:16px 0 20px;padding:8px 16px 8px 12px;border-radius:999px;
+  font-size:clamp(18px,2vw,24px);font-weight:700;letter-spacing:-.01em;line-height:1.25;position:relative;
+  background:linear-gradient(var(--bg),var(--bg)) padding-box,linear-gradient(90deg,#7c3aed,#2563eb,#06b6d4,#ec4899,#7c3aed) border-box;
+  border:1.5px solid transparent;background-size:100% 100%,300% 100%;animation:ai-border 6s linear infinite;
+  box-shadow:0 0 28px -6px rgba(124,58,237,.45)}
+.ai-text{background:linear-gradient(90deg,#7c3aed,#2563eb,#06b6d4,#ec4899,#7c3aed);background-size:300% 100%;
+  -webkit-background-clip:text;background-clip:text;color:transparent;animation:ai-shine 6s linear infinite}
+.ai-spark{color:#7c3aed;display:inline-block;animation:ai-pulse 2.4s ease-in-out infinite;filter:drop-shadow(0 0 6px rgba(124,58,237,.7))}
+@keyframes ai-shine{to{background-position:300% 0}}
+@keyframes ai-border{to{background-position:0 0,300% 0}}
+@keyframes ai-pulse{0%,100%{transform:scale(1) rotate(0);opacity:1}50%{transform:scale(1.25) rotate(20deg);opacity:.75}}
+@media (prefers-color-scheme:dark){.ai-spark{color:#a78bfa}.ai-tag{box-shadow:0 0 32px -6px rgba(167,139,250,.5)}}
+@media (prefers-reduced-motion:reduce){.ai-tag,.ai-text,.ai-spark{animation:none}}
 </style>
 </head>
 <body>
@@ -322,7 +337,7 @@ footer .legal{margin:22px 0 0;max-width:900px;color:var(--ink-2)}
     <div>
       <p class="eyebrow"><b aria-hidden="true"></b> v1 · self-hosted · built for AI agents · MIT licensed</p>
       <h1 id="hero-title"><span>Catch every error.</span><span><mark>Keep</mark> your SDKs.</span><span>Own your data.</span></h1>
-      <p class="ai-tag" style="margin:14px 0 18px;font-size:clamp(20px,2.2vw,26px);font-weight:700;letter-spacing:-.01em;line-height:1.25"><span aria-hidden="true">✦</span> Built for AI agents from the ground up.</p>
+      <p class="ai-tag"><span class="ai-spark" aria-hidden="true">✦</span><span class="ai-text">Built for AI agents from the ground up.</span></p>
       <p class="lede">Telltale is a self-hosted, Sentry®-compatible error tracker that your AI agents can work with over MCP, with you approving. Your apps keep their Sentry® SDKs and change one line: the DSN. One Go binary with the UI inside, SQLite on your own disk, encrypted backups streaming out with Litestream.</p>
       <div class="ctas">
         <a class="btn dark" href="https://github.com/ketanip/telltale/releases/latest">
