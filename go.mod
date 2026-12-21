@@ -4,16 +4,16 @@ go 1.27.4
 
 require (
 	github.com/andybalholm/brotli v1.3.0
-	github.com/benbjohnson/litestream v0.5.18
+	github.com/benbjohnson/litestream v0.5.21
 	github.com/danielgtaylor/huma/v2 v2.41.0
-	github.com/klauspost/compress v1.20.5
+	github.com/klauspost/compress v1.21.0
 	github.com/robfig/cron/v3 v3.0.1
 	github.com/superfly/ltx v0.5.3
 	github.com/uptrace/bun v1.3.0
 	github.com/uptrace/bun/dialect/sqlitedialect v1.3.0
 	go.yaml.in/yaml/v3 v3.0.6
-	golang.org/x/crypto v0.59.0
-	modernc.org/sqlite v1.63.0
+	golang.org/x/crypto v0.60.0
+	modernc.org/sqlite v1.64.0
 )
 
 require (
@@ -65,7 +65,7 @@ require (
 	github.com/vmihailenco/msgpack/v5 v5.4.1 // indirect
 	github.com/vmihailenco/tagparser/v2 v2.0.0 // indirect
 	github.com/wasilibs/go-re2 v1.3.0 // indirect
-	golang.org/x/net v0.63.0 // indirect
+	golang.org/x/net v0.64.0 // indirect
 	golang.org/x/sync v0.25.0 // indirect
 	golang.org/x/sys v0.50.0 // indirect
 	golang.org/x/text v0.44.0 // indirect
